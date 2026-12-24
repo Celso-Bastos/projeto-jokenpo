@@ -6,15 +6,18 @@
   <link href="duel.css" rel="stylesheet" type="text/css">
   <script src="duel.js" defer></script>
   <style>
-    .hidden {
-      display: none;
-    }
   </style>
 </head>
 <body>
   <div id="pagina1">
     <div class="tela">
       <div class="telaPrincipal">
+        <!-- F5 (tarefa 5.4): saída para o menu. As demais telas já tinham
+             HOME/voltar; a tela de nomes não tinha nenhum caminho de volta.
+             Link puro (sem JS) — não depende do fluxo de digitação. -->
+        <nav class="menuNavegacao">
+          <a href="../index.html" style="color:#ffffff; text-decoration:none; font-size:30px;">HOME</a>
+        </nav>
         <div class="jogadores">
           <div class="textoDigitado"></div>
           <div class="jogadorBlock">
@@ -43,13 +46,6 @@
         </div>
         <div class="textoInferior textoDigitadoAbaixo"></div>
       </div>
-    </div>
-  </div>
-  
-
-  
- 
-      
     </div>
   </div>
 </body>
