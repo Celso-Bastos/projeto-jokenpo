@@ -72,6 +72,27 @@ a:hover {
   color: #ff1500;
 }
 
+/* Fase 7 - Parte 2: menu (nav > ul > li.menuSuperior > a) - ajuda.html */
+nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+/* Regras de a (cor #fff, sem sublinhado) e a:hover (vermelho) ja existem
+   neste arquivo; nao duplicadas. */
+
+/* Fase 7 - Parte 2: foco visivel para elementos interativos (a, button, input) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Fase 7 - Parte 2: media queries (telas pequenas, sem overflow horizontal) */
 .container {
   display: flex;
   align-items: center;
@@ -79,6 +100,45 @@ a:hover {
   justify-content: space-between;
   margin-left: 20px;
   margin-right: 20px;
+}
+
+@media (max-width: 768px) {
+  .container {
+    margin-left: 10px;
+    margin-right: 10px;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .global {
+    padding: 10px;
+  }
+  .ajudaBox {
+    padding: 15px;
+  }
+  .titulo {
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    margin-left: 6px;
+    margin-right: 6px;
+  }
+  .global {
+    padding: 6px;
+  }
+  .ajudaBox {
+    padding: 12px;
+  }
+  .ajudaTexto p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .titulo {
+    font-size: 22px;
+  }
 }
 
 .menuSuperior {

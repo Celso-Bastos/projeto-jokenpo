@@ -1,4 +1,4 @@
-// funçao que possibilita o boao redirecionar a pessoa para a outra pagina
+// função que possibilita o botão redirecionar a pessoa para a outra página
 document.getElementById("butao").addEventListener("click", function() {
   window.location.href = "DUELO_GAME/duel.html";
 });

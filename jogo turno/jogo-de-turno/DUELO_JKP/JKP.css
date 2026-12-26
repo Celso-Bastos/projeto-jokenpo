@@ -83,7 +83,7 @@ html {
     padding: 10px;
   }
 
-  #hpPlayer1 {
+  #hpPlayer1, #hpPlayer2 {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -94,15 +94,119 @@ html {
     border-radius: 4px  ;
   }
 
-  #hpPlayer2 {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center; 
-    background-color: #00ff4c;
-    width: 300px;
-    height: 30px;
-    border-radius: 4px  ;
+
+/* Fase 7 - Parte 2: menu (nav > ul > li.menuSuperior > a) - JKP.html */
+.navBar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* Ancora do menu: cor #fff, sem sublinhado, hover visivel */
+nav a {
+  color: #fff;
+  text-decoration: none;
+}
+
+nav a:hover {
+  color: #ff0000 !important;
+  text-decoration: underline;
+}
+
+/* Fase 7 - Parte 2: foco visivel para elementos interativos (a, button, input) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Fase 7 - Parte 2: contraste do numero de HP (span sobre fundo verde #00ff4c) */
+#hpPlayer1,
+#hpPlayer2 {
+  color: #000;
+}
+
+/* Fase 7 - Parte 2: feedback da rodada injetado em tempo de execucao por JKP.js (p#feedbackRodada) */
+#botaoVoltar {
+  flex-wrap: wrap;
+}
+
+#feedbackRodada {
+  width: 100%;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  white-space: normal;
+  text-align: center;
+}
+
+/* Fase 7 - Parte 2: media queries (telas pequenas, sem overflow horizontal) */
+@media (max-width: 768px) {
+  .header .container,
+  .container {
+    margin-left: 10px;
+    margin-right: 10px;
   }
-  
-  
+  .grupoElementos {
+    margin-left: 10px;
+    margin-right: 10px;
+    height: auto;
+    min-height: 360px;
+  }
+  .blocoElementos {
+    width: 260px;
+    padding: 15px;
+  }
+  #hpPlayer1,
+  #hpPlayer2 {
+    width: 260px;
+    height: 40px;
+    font-size: 14px;
+  }
+  #voltar {
+    width: 80px;
+    height: 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .header .container,
+  .container {
+    margin-left: 6px;
+    margin-right: 6px;
+  }
+  .grupoElementos {
+    margin-left: 6px;
+    margin-right: 6px;
+    height: auto;
+    min-height: 300px;
+  }
+  .blocoElementos {
+    width: 100%;
+    max-width: 220px;
+    padding: 12px;
+  }
+  .item img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+  #hpPlayer1,
+  #hpPlayer2 {
+    width: 88vw;
+    max-width: 220px;
+    height: 36px;
+    font-size: 13px;
+  }
+  #voltar {
+    width: 70px;
+    height: 28px;
+  }
+  .titulo {
+    font-size: 24px;
+  }
+}

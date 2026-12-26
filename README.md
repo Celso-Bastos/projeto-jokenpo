@@ -49,8 +49,6 @@ As teclas do jogo (W, A, D, I, J, L, T) não rolam a página (`preventDefault`),
 
 **Timer (contagem de início):** tecla **T** inicia a contagem de 3 segundos (00:03 → 00:00), exibida no contador da tela da partida. Apenas uma contagem por vez; pressionar T durante a contagem não a reinicia.
 
-> Nota: o texto da ajuda menciona as setas do teclado para o jogador 2, mas o código implementado lê as teclas **I, J e L**.
-
 ## Regras
 
 - **Vida**: cada jogador começa com **10 pontos de vida (PV)**.
@@ -83,13 +81,16 @@ Os efeitos ativos de cada rodada aparecem nos slots "buff e maldições" da tela
 ├── README.md
 ├── PLANO.md
 ├── .gitignore
+├── .vscode/
+│   └── settings.json  # Live Server (porta 5501)
 ├── relatorios/
 │   ├── F1-tentativa-1.md
 │   ├── F2-tentativa-1.md
 │   ├── F3-tentativa-1.md
 │   ├── F4-tentativa-1.md
 │   ├── F5-tentativa-1.md
-│   └── F6-tentativa-1.md
+│   ├── F6-tentativa-1.md
+│   └── F7-tentativa-1.md
 ├── testes/
 │   ├── jogo-logica.test.mjs
 │   ├── efeitos.test.mjs

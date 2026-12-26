@@ -45,3 +45,48 @@ html , body {
   flex-direction: column;
   height: 100vh;
 }
+
+/* Fase 7 - Parte 2: foco visivel para elementos interativos (a, button, input) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Fase 7 - Parte 2: media queries (telas pequenas, sem overflow horizontal) */
+@media (max-width: 768px) {
+  .global {
+    padding: 0 10px;
+  }
+  .telaPrincipal {
+    margin: 10px;
+  }
+  #butao,
+  #butao1 {
+    width: 90vw;
+    max-width: 250px;
+    margin: 8px auto;
+  }
+  .titulo {
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 480px) {
+  .global {
+    padding: 0 6px;
+  }
+  .telaPrincipal {
+    margin: 6px;
+  }
+  #butao,
+  #butao1 {
+    width: 94vw;
+    max-width: 250px;
+    margin: 6px auto;
+  }
+  .titulo {
+    font-size: 22px;
+  }
+}

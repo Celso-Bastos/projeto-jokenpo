@@ -1,6 +1,6 @@
 # F6 — Higiene do repositório · Tentativa 1
 
-**Estado:** APROVADA_TECNICAMENTE (Revisor + Crítico; 6.5 commit e 6.6 push pendentes de autorização separada) · **Data:** 2026-12-24 · **Modelo:** 2 implementadores (autorizado pelo usuário em 2026-12-24: *"divida as proximas atualizaçoes em 2 partes sempre…"*; início: *"ok pode fazer a fasee 6 de acordo com o que disse do planejamento de 2 implementadores"*).
+**Estado:** APROVADA_TECNICAMENTE e ENTREGUE (Revisor + Crítico APROVADO; commit `2b0e212` e push `7bc56cd..2b0e212` executados em 2026-12-24 com autorização do usuário) · **Data:** 2026-12-24 · **Modelo:** 2 implementadores (autorizado pelo usuário em 2026-12-24: *"divida as proximas atualizaçoes em 2 partes sempre…"*; início: *"ok pode fazer a fasee 6 de acordo com o que disse do planejamento de 2 implementadores"*).
 
 ## Escopo (conforme PLANO.md, Fase 6)
 
@@ -99,6 +99,14 @@ Limitações declaradas pelo Crítico (sessão sem shell): não reexecutou `node
 
 Abrir o jogo via servidor local (Live Server) e conferir o `README.md`: instrução de execução, controles e regras corretos. Resultado esperado: jogo carrega e joga normalmente; árvore sem artefatos de ferramenta.
 
+## Commit (6.5) · executado em 2026-12-24
+
+- **Autorização:** mensagem do usuário *"autoriza"* (à proposta `chore: higieniza repositorio, adiciona README e testes (F1-F6)`).
+- **1ª tentativa:** `git add -A` OK (22 arquivos stageados = exatamente o conjunto proposto) mas `commit` falhou: `Author identity unknown … fatal: unable to auto-detect email address`. Stage preservado.
+- **Identidade:** inline (`git -c user.name="Celso-Bastos" -c user.email="159384789+Celso-Bastos@users.noreply.github.com"`) — a mesma do último commit do histórico (`7bc56cd`); nenhuma configuração alterada.
+- **Resultado literal:** `[main 2b0e212] chore: higieniza repositorio, adiciona README e testes (F1-F6)` · `22 files changed, 3407 insertions(+), 86 deletions(-)` · `working tree clean` · `main` 1 commit à frente de `origin/main` · `git diff --cached` vazio.
+- **Push (6.6): executado em 2026-12-24** com autorização explícita do usuário (*"autoriza push"*): `git push origin main` → `7bc56cd..2b0e212  main -> main`; `git status` → `Your branch is up to date with 'origin/main'`; `origin/main` = `2b0e212`.
+
 ## Situação
 
-APROVADA_TECNICAMENTE — Revisor e Crítico APROVADO (ver seção Pareceres). Aguardando do usuário, em separado: autorização do **commit** (6.5, mensagem convencional) e depois do **push** (6.6). Teste manual §7 (Live Server + README) disponível.
+**CONCLUÍDA e ENTREGUE** — Revisor e Crítico APROVADO (ver seção Pareceres); commit `2b0e212` (6.5) e push para `origin/main` (6.6) executados com autorização. Única pendência de árvore: as 2 modificações de metadado deste registro (`PLANO.md`, este relatório), destinadas à próxima autorização de commit. Teste manual §7 (Live Server + README) disponível ao usuário.

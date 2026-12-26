@@ -43,6 +43,12 @@ import {
   const jogador2Nome = lerNomePartida('jogador2');
   const partidaDisponivel = jogador1Nome !== null && jogador2Nome !== null;
 
+  // F7 (backlog): nomes reais no feedback da rodada, com fallback para os
+  // genéricos "Jogador 1"/"Jogador 2" quando o localStorage não tem nomes
+  // (ausentes, vazios ou storage indisponível — casos em que o valor é null).
+  const nomeExibido1 = jogador1Nome !== null ? jogador1Nome : 'Jogador 1';
+  const nomeExibido2 = jogador2Nome !== null ? jogador2Nome : 'Jogador 2';
+
   if (!partidaDisponivel) {
     // Sem dados da partida → volta ao menu em vez de exibir "null".
     console.warn('Partida sem dados no localStorage — voltando ao menu.');
@@ -230,7 +236,7 @@ import {
               const danoP1Extra =
                 danoP1 > 0 ? ` Jogador 1 perdeu ${danoP1} PV.` : '';
               exibirFeedback(
-                `Jogador 1 venceu a rodada (${jogadaP1} derrota ${jogadaP2})! ` +
+                `${nomeExibido1} venceu a rodada (${jogadaP1} derrota ${jogadaP2})! ` +
                 `Jogador 2 perdeu ${danoP2} PV.${danoP1Extra} ` +
                 `${efeitosTexto} Placar: ${placarP1} × ${placarP2}.`
               );
@@ -239,7 +245,7 @@ import {
               const danoP2Extra =
                 danoP2 > 0 ? ` Jogador 2 perdeu ${danoP2} PV.` : '';
               exibirFeedback(
-                `Jogador 2 venceu a rodada (${jogadaP2} derrota ${jogadaP1})! ` +
+                `${nomeExibido2} venceu a rodada (${jogadaP2} derrota ${jogadaP1})! ` +
                 `Jogador 1 perdeu ${danoP1} PV.${danoP2Extra} ` +
                 `${efeitosTexto} Placar: ${placarP1} × ${placarP2}.`
               );
@@ -258,8 +264,8 @@ import {
 
         // F5 (tarefa 5.2): teclas implementadas pelo jogo (W/A/D do P1,
         // I/J/L do P2 e T do contador). Só elas chamam preventDefault, para
-        // a página não rolar durante a partida. As setas aparecem no texto da
-        // ajuda, mas não são teclas do código — a reconciliação é F7.
+        // a página não rolar durante a partida. As setas continuam fora do
+        // código; a ajuda foi reconciliada na F7 e cita I/J/L corretamente.
         const TECLAS_DO_JOGO = new Set(['w', 'a', 'd', 'i', 'j', 'l', 't']);
 
         // ---- F5 (tarefa 5.1): contador de início de partida --------------
@@ -309,7 +315,10 @@ import {
             return;
           }
           // F5 (tarefa 5.2): as teclas do jogo não devem rolar a página.
-          if (TECLAS_DO_JOGO.has(e.key)) {
+          // F7: case-insensitive — com Shift o e.key vem maiúsculo ("W") e a
+          // comparação direta não neutralizava o scroll (o resto do fluxo usa
+          // e.key minúsculo e permanece idêntico).
+          if (TECLAS_DO_JOGO.has(e.key.toLowerCase())) {
             e.preventDefault();
           }
           // Fase 3: partida encerrada (PV <= 0) — o teclado só reage de novo
