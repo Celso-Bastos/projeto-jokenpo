@@ -46,12 +46,37 @@ function escreverSegundoTexto(elemento) {
     index++;
 
     if (index <= textoAlvo.length) {
-      setTimeout(digitar, 50); // Ajuste o intervalo conforme necessário
+      setTimeout(digitar, 50);
+    } else {
+      digitar();
     }
   }
 
   // Inicia o processo de digitação do segundo texto
   digitar();
+}
+
+// Elemento de mensagem visível (criado se não existir) — A2: validação de nomes
+// com feedback na tela em vez de redirecionamento silencioso.
+let msgNomes = document.getElementById('msgNomes');
+if (!msgNomes) {
+  msgNomes = document.createElement('p');
+  msgNomes.id = 'msgNomes';
+  msgNomes.style.color = '#ff6f61';
+  msgNomes.style.textAlign = 'center';
+  msgNomes.style.margin = '10px 0';
+  msgNomes.style.fontWeight = 'bold';
+  msgNomes.style.display = 'none';
+  const blocos = document.querySelector('.jogadorBlock');
+  if (blocos && blocos.parentNode) {
+    blocos.parentNode.insertBefore(msgNomes, blocos.nextSibling);
+  }
+}
+
+function mostrarMsgNomes(texto) {
+  if (!msgNomes) return;
+  msgNomes.textContent = texto;
+  msgNomes.style.display = texto ? '' : 'none';
 }
 
 // Função para salvar o nome dos jogadores e mudar de pagina
@@ -61,20 +86,20 @@ function nomeJogadores(ev) {
   // Pega os nomes dos jogadores
   const jogador1 = document.getElementById('jogador01').value;
   const jogador2 = document.getElementById('jogador02').value;
-  
-  localStorage.setItem('jogador1',jogador1 )
-  localStorage.setItem('jogador2',jogador2 )
 
+  // A2: validação de nomes — não grava vazio nem redireciona silenciosamente.
+  if (!jogador1 || !jogador1.trim() || !jogador2 || !jogador2.trim()) {
+    mostrarMsgNomes('Digite o nome dos dois jogadores antes de continuar.');
+    return;
+  }
+  mostrarMsgNomes('');
+
+  localStorage.setItem('jogador1', jogador1.trim());
+  localStorage.setItem('jogador2', jogador2.trim());
 
   // Mostra a nova página e esconde a página atual
   window.location.href = "../DUELO_JKP/JKP.html";
-  
 }
-
-
-
-
-// removido funcao devoltar para a tela inicial
 
 // Adiciona o event listener ao botão após garantir que o DOM está completamente carregado
 document.addEventListener('DOMContentLoaded', function () {
@@ -85,4 +110,3 @@ document.addEventListener('DOMContentLoaded', function () {
     console.error("Elemento com ID 'botaop' não encontrado.");
   }
 });
-

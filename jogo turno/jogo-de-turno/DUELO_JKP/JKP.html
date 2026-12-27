@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt">
 
 <head>
   <meta charset="utf-8">
@@ -12,10 +12,10 @@
  <div class="global">
     <header class="header">
       <div class="container">
-        
+
           <img class= "logo" src="../DUELO_AJUDA/logo.png" alt="THE DUEL">
-          <h1>logo do jogo</h1>
-          <nav class="navBar">  
+          <h1>THE DUEL</h1>
+          <nav class="navBar">
             <ul>
               <li class="menuSuperior"><a href="../index.html">HOME</a></li>
               <li class="menuSuperior"><a href="../DUELO_AJUDA/ajuda.html">AJUDA</a></li>
@@ -24,28 +24,26 @@
       </div>
     </header>
 
-    
-
-
-
    <div class="tela">
      <div class="elementosTela">
        <div class="grupoElementos">
 
+         <!-- Aviso de servidor local (A1): exibido apenas quando rodando em file:// -->
+         <p id="avisoServidor" class="avisoServidor" aria-live="polite"></p>
+
          <div id="hp1">
 
-          <h3>Vida: <span id="hpPlayer1"></span></h3>
-            
-          
+          <h3>Vida: <span id="hpPlayer1" aria-label="Vida do Jogador 1"></span></h3>
+
+
           <div class="blocoElementos">
-            
 
            <section class="elementos1">
 
            <h1 class="item nomeJogador" id="nomejogador1"></h1>
            <img class="item imagemDinamica" id="imagemDinamica1" src="../DUELO_JKP/IMAGENS_JKP/papelreal.png" alt="Jogada do Jogador 1">
-           <p class="item buffsDebuffs">buff e maldições</p>
-           <section class="item habilidades" id="habilidadesJogador1">
+           <p class="item buffsDebuffs" id="statusJogada1" aria-label="Status da jogada do Jogador 1">aguardando próxima rodada</p>
+           <section class="item habilidades" id="habilidadesJogador1" aria-label="Efeitos ativos do Jogador 1">
 
            </section>
 
@@ -57,30 +55,52 @@
           <h3 id="contagem"></h3>
          </div>
          <div id="blocoElementosFora">
-          <h3>Vida: <span id="hpPlayer2"></span></h3>
+          <h3>Vida: <span id="hpPlayer2" aria-label="Vida do Jogador 2"></span></h3>
           <div  class="blocoElementos">
-            
+
           <section class="elementos1">
            <h1 class="item nomeJogador" id="nomejogador2"></h1>
            <img class="item imagemDinamica" id="imagemDinamica2" src="../DUELO_JKP/IMAGENS_JKP/tesourareal.png" alt="Jogada do Jogador 2">
-           <p class="item buffsDebuffs">buff e maldições</p>
-           <section class="item habilidades" id="habilidadesJogador2">
-            
+           <p class="item buffsDebuffs" id="statusJogada2" aria-label="Status da jogada do Jogador 2">aguardando próxima rodada</p>
+           <section class="item habilidades" id="habilidadesJogador2" aria-label="Efeitos ativos do Jogador 2">
+
            </section>
-           
+
           </section>
 
          </div>
         </div></div>
-          
+
        </div>
+
+       <!-- Painel de estado da rodada e controles (A7: legenda de controles) -->
+       <div id="painelEstado" class="painelEstado">
+         <p id="msgEstado" class="msgEstado" aria-live="polite">Pressione <kbd>T</kbd> ou clique em <strong>Iniciar rodada</strong> para começar.</p>
+         <div id="controlesRodada" class="controlesRodada">
+           <button id="iniciarRodada" class="botaoIniciar" type="button">Iniciar rodada</button>
+         </div>
+         <p id="legendaControles" class="legendaControles" aria-label="Legenda de controles">
+           P1: <kbd>W</kbd> Tesoura · <kbd>A</kbd> Papel · <kbd>D</kbd> Pedra &nbsp;|&nbsp;
+           P2: <kbd>I</kbd> Tesoura · <kbd>J</kbd> Papel · <kbd>L</kbd> Pedra &nbsp;|&nbsp;
+           <kbd>T</kbd> iniciar rodada
+         </p>
+       </div>
+
           <div id="botaoVoltar">
               <button class="botaoVoltar" id="voltar" >voltar</button>
            </div>
-       
+
      </div>
    </div>
+  <!-- A1: aviso classico (nao module) — executa mesmo quando file:// bloqueia o modulo ES -->
+  <script>
+    if (location.protocol === 'file:') {
+      var aviso = document.getElementById('avisoServidor');
+      if (aviso) {
+        aviso.textContent = 'Atenção: abra esta tela por um servidor local (ex.: Live Server, porta 5501). Módulos ES são bloqueados em file://.';
+      }
+    }
+  </script>
   <script type="module" src="JKP.js"></script>
 </body>
-
 </html>

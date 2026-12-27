@@ -210,3 +210,149 @@ input:focus-visible {
     font-size: 24px;
   }
 }
+
+/* Fase 8 — Parte 2: botão "Iniciar rodada" */
+.botaoIniciar {
+  width: 220px;
+  height: 50px;
+  margin: 8px auto;
+  background: linear-gradient(to right, #00ff4c, #000);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  font-family: 'jetbrains mono', monospace;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.1s;
+}
+.botaoIniciar:hover {
+  background: linear-gradient(to right, #33ff66, #222);
+}
+.botaoIniciar:active {
+  transform: scale(0.98);
+}
+.botaoIniciar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: linear-gradient(to right, #555, #000);
+}
+
+/* Fase 8 — Parte 2: painel de estado da rodada */
+.painelEstado {
+  margin: 12px 0;
+  padding: 10px;
+  background: #1a1a1a;
+  border-radius: 8px;
+  text-align: center;
+  border: 1px solid #333;
+}
+.msgEstado {
+  margin: 0 0 8px 0;
+  font-size: 15px;
+  color: #fff;
+}
+.msgEstado kbd {
+  background: #444;
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: inherit;
+}
+.controlesRodada {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.legendaControles {
+  margin: 6px 0 0 0;
+  font-size: 13px;
+  color: #aaa;
+  text-align: center;
+}
+.legendaControles kbd {
+  background: #444;
+  color: #fff;
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-family: inherit;
+}
+
+/* Fase 8 — Parte 2: jogada coberta (B1) — estado neutro até a revelação */
+.imagemDinamica.jogadaCoberta {
+  opacity: 0.45;
+  filter: grayscale(1) brightness(0.6);
+  border: 2px dashed #555;
+  border-radius: 8px;
+}
+
+/* Fase 8 — Parte 2: status da jogada */
+#statusJogada1,
+#statusJogada2 {
+  font-size: 13px;
+  margin-top: 6px;
+  min-height: 1.2em;
+}
+
+/* Fase 8 — Parte 2: container e cartões de seleção de efeitos */
+#selecaoEfeitos {
+  margin: 10px 0;
+}
+.cartaoEfeito {
+  border: 2px solid #444;
+  border-radius: 8px;
+  padding: 10px;
+  width: 150px;
+  background: #111;
+  color: #fff;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.cartaoEfeito:hover {
+  border-color: #ffd700;
+  background: #1a1a1a;
+}
+.cartaoEfeito div:first-child {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+.cartaoEfeito div:nth-child(2) {
+  font-size: 12px;
+  color: #aaa;
+  margin-bottom: 6px;
+}
+
+/* Fase 8 — Parte 2: aviso de servidor local */
+.avisoServidor {
+  color: #ff6f61;
+  text-align: center;
+  margin: 8px 0;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+/* Fase 8 — Parte 2: feedback responsivo em 320px */
+@media (max-width: 320px) {
+  .grupoElementos {
+    flex-direction: column;
+    height: auto;
+    gap: 12px;
+  }
+  #blocoContagem,
+  #painelEstado {
+    width: 100%;
+    text-align: center;
+  }
+  .botaoIniciar {
+    width: 90vw;
+    max-width: 220px;
+    font-size: 16px;
+  }
+  #feedbackRodada {
+    font-size: 13px;
+  }
+  .cartaoEfeito {
+    width: 45%;
+  }
+}

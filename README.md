@@ -46,8 +46,19 @@ As teclas do jogo (W, A, D, I, J, L, T) não rolam a página (`preventDefault`),
 | J | — | Papel |
 | D | Pedra | — |
 | L | — | Pedra |
+| T | Iniciar rodada (mesma tecla para cada ciclo) | — |
 
-**Timer (contagem de início):** tecla **T** inicia a contagem de 3 segundos (00:03 → 00:00), exibida no contador da tela da partida. Apenas uma contagem por vez; pressionar T durante a contagem não a reinicia.
+**Timer (contagem de início):** tecla **T** (ou botão "Iniciar rodada") inicia a contagem de 3 segundos (00:03 → 00:00), exibida no contador da tela da partida. Apenas uma contagem por vez; pressionar T durante a contagem não a reinicia.
+
+## Novo ciclo de rodada (Fase 8 — Modelo B1)
+
+Os dois jogadores selecionam **ao mesmo tempo na mesma tela** (P1 = W/A/D, P2 = I/J/L).
+
+1. **Iniciar rodada:** pressione **T** ou clique em **Iniciar rodada**. Inicia o timer de 3 segundos.
+2. **Jogada coberta:** durante a contagem, cada jogador registra sua jogada (pedra/papel/tesoura), mas a escolha fica **coberta** na UI (estado neutro "jogada registrada ✓") até ambos confirmarem — nenhum jogador vê a escolha do oponente antes da revelação simultânea.
+3. **Seleção de efeitos:** aparecem **3 efeitos sorteados aleatoriamente**. Clique **1 vez** para ler o que o efeito faz; clique **2 vezes** para selecioná-lo. Não usar duplo clique nativo.
+4. **Revelação e resolução:** as jogadas são reveladas juntas, o dano é calculado (base −2 na vitória, 0 no empate, mais efeitos ativos) e o feedback é exibido.
+5. **Próxima rodada:** a mesma tecla **T** (ou o botão) inicia o próximo ciclo.
 
 ## Regras
 
@@ -56,9 +67,9 @@ As teclas do jogo (W, A, D, I, J, L, T) não rolam a página (`preventDefault`),
 - **Vitória da partida**: zerar a vida do oponente (PV ≤ 0). O jogo exibe o vencedor e o placar final de rodadas; o botão "Jogar novamente" reinicia vidas e placar sem recarregar a página.
 - **Placar de rodadas**: cada rodada vencida soma 1 ponto ao placar do jogador que venceu.
 
-### Efeitos sorteados a cada rodada (6 efeitos)
+### Efeitos selecionados a cada rodada (6 efeitos)
 
-Antes de cada rodada, cada jogador recebe aleatoriamente **exatamente 1 bênção e 1 maldição** (máximo de 1 de cada por jogador por rodada). Efeitos de empate valem apenas em empate; efeitos de vitória/derrota valem apenas no resultado correspondente. Os efeitos dos dois jogadores somam na mesma rodada. Um efeito que "sofre menos" reduz o dano recebido, mas nunca cura (o dano nunca fica negativo).
+Após registrar as jogadas, são sorteados **3 efeitos distintos** entre os 6 abaixo (bênçãos e maldições). Cada jogador **lê** um efeito com o 1º clique e o **seleciona** com o 2º clique (vez de P1 e depois P2); cada um escolhe **1 efeito** dentre os 3, que pode ser bênção ou maldição. Os efeitos selecionados ficam **visíveis a todos** nos slots da tela da partida e no feedback. Efeitos de empate valem apenas em empate; efeitos de vitória/derrota valem apenas no resultado correspondente. Os efeitos dos dois jogadores somam na mesma rodada. Um efeito que "sofre menos" reduz o dano recebido, mas nunca cura (o dano nunca fica negativo).
 
 **Bênçãos**
 
@@ -72,7 +83,7 @@ Antes de cada rodada, cada jogador recebe aleatoriamente **exatamente 1 bênçã
 - **Escudo amaldiçoado**: se perder, sofre **+1** de dano do oponente e causa **2** de dano ao oponente.
 - **Maldição do azar**: se empatar, causa **4** de dano ao oponente; caso contrário (vitória ou derrota), sofre **2** de dano.
 
-Os efeitos ativos de cada rodada aparecem nos slots "buff e maldições" da tela da partida, e o feedback da rodada lista quais efeitos agiram.
+Os efeitos selecionados de cada jogador aparecem nos slots de efeitos da tela da partida e permanecem visíveis até o início da próxima rodada; o feedback da rodada lista quais efeitos agiram.
 
 ## Estrutura do repositório
 

@@ -1,35 +1,20 @@
-// Fase 3: lógica pura da partida isolada do DOM (testável com `node` puro).
-// Fase 4: efeitos (bênçãos/maldições) sorteados a cada rodada e repassados
-// a calcularDano(); UI nos slots #habilidadesJogador1/2 e no feedback.
-// A tag do script em JKP.html virou <script type="module"> para permitir este import.
+// Fase 8 — Modelo B1: novo ciclo de rodada (somente Implementador 2 / FCC).
+// Máquina de estados da rodada: AGUARDANDO_INICIO → CONTAGEM_3S → JOGADA →
+// SELECAO_EFEITOS → RESOLUCAO → FIM.
+// Importa a lógica pura (contrato preservado: jogo-logica.mjs e os 47 testes).
 import {
   determinarVencedor,
   calcularDano,
   aplicarDano,
   estaEncerrado,
-  sortearEfeitos,
-  efeitosAtivos
+  efeitosAtivos,
+  EFEITOS
 } from './jogo-logica.mjs';
 
-  document.addEventListener('DOMContentLoaded', function() {
-    function voltarPaginaIniciala() {
-      window.location.replace('../index.html');
-    }
-  
-    let botaov = document.getElementById('voltar');
-    if (botaov) {
-      botaov.addEventListener('click', voltarPaginaIniciala);
-    } else {
-      console.error("Elemento com ID 'voltar' não encontrado.");
-    }
-  });
-  // Função para voltar à página inicial (opcional)
-  // puxar nome do jogador
-
-  // ---- F5 (tarefa 5.3): guardas de partida -----------------------------
-  // Ler um nome do localStorage com segurança: ausente, vazio ou storage
-  // indisponível (ex.: modo privado) → null. Antes disso, o valor null era
-  // escrito na tela como "null" e a partida seguia sem dados.
+document.addEventListener('DOMContentLoaded', function() {
+  // ------------------------------------------------------------------
+  // Guardas de partida (F5.3) — ausência de nomes volta ao menu sem "null".
+  // ------------------------------------------------------------------
   function lerNomePartida(chave) {
     try {
       const valor = localStorage.getItem(chave);
@@ -43,32 +28,44 @@ import {
   const jogador2Nome = lerNomePartida('jogador2');
   const partidaDisponivel = jogador1Nome !== null && jogador2Nome !== null;
 
-  // F7 (backlog): nomes reais no feedback da rodada, com fallback para os
-  // genéricos "Jogador 1"/"Jogador 2" quando o localStorage não tem nomes
-  // (ausentes, vazios ou storage indisponível — casos em que o valor é null).
   const nomeExibido1 = jogador1Nome !== null ? jogador1Nome : 'Jogador 1';
   const nomeExibido2 = jogador2Nome !== null ? jogador2Nome : 'Jogador 2';
 
   if (!partidaDisponivel) {
-    // Sem dados da partida → volta ao menu em vez de exibir "null".
+    // A2: mensagem visível também no acesso direto sem dados no localStorage.
+    const avisoSemDados = document.getElementById('avisoServidor');
+    if (avisoSemDados) {
+      avisoSemDados.textContent =
+        'Defina os nomes dos jogadores na tela inicial antes de abrir a partida.';
+    }
     console.warn('Partida sem dados no localStorage — voltando ao menu.');
     window.location.replace('../index.html');
-  } else {
-    const nomeJogador1 = document.getElementById('nomejogador1');
-    const nomeJogador2 = document.getElementById('nomejogador2');
-    if (nomeJogador1) {
-      nomeJogador1.innerText = jogador1Nome;
-    }
-    if (nomeJogador2) {
-      nomeJogador2.innerText = jogador2Nome;
-    }
+    return;
   }
-  //vida vLOR NO JS — Fase 3 (tarefa 3.2): sem <h4> injetado dentro do <span>
-  // (modelo inválido em runtime, apontado no backlog). O HP é um texto simples
-  // atualizado via textContent nos spans que já existem no HTML.
+
+  const nomeJogador1El = document.getElementById('nomejogador1');
+  const nomeJogador2El = document.getElementById('nomejogador2');
+  if (nomeJogador1El) nomeJogador1El.innerText = jogador1Nome;
+  if (nomeJogador2El) nomeJogador2El.innerText = jogador2Nome;
+
+  // A1: aviso de servidor local quando rodando via file:// (duplo clique).
+  const avisoServidor = document.getElementById('avisoServidor');
+  if (avisoServidor && location.protocol === 'file:') {
+    avisoServidor.textContent =
+      'Atenção: abra esta tela por um servidor local (ex.: Live Server). Módulos ES são bloqueados em file://.';
+    avisoServidor.style.color = '#ff6f61';
+    avisoServidor.style.textAlign = 'center';
+    avisoServidor.style.margin = '8px 0';
+  }
+
+  // ------------------------------------------------------------------
+  // Vida e placar
+  // ------------------------------------------------------------------
   const VIDA_INICIAL = 10;
-  let vidaP1 = VIDA_INICIAL
-  let vidaP2 = VIDA_INICIAL
+  let vidaP1 = VIDA_INICIAL;
+  let vidaP2 = VIDA_INICIAL;
+  let placarP1 = 0;
+  let placarP2 = 0;
   const vidaElemento1 = document.getElementById('hpPlayer1');
   const vidaElemento2 = document.getElementById('hpPlayer2');
 
@@ -78,298 +75,589 @@ import {
   }
   atualizarHPs();
 
-  
+  // ------------------------------------------------------------------
+  // Imagens (estados inicial / coberto)
+  // ------------------------------------------------------------------
+  const imagemDinamica1 = document.getElementById('imagemDinamica1');
+  const imagemDinamica2 = document.getElementById('imagemDinamica2');
+  const IMAGEM_INICIAL1 = '../DUELO_JKP/IMAGENS_JKP/papelreal.png';
+  const IMAGEM_INICIAL2 = '../DUELO_JKP/IMAGENS_JKP/tesourareal.png';
 
+  const JOGADA_PARA_IMG = {
+    Tesoura: '../DUELO_JKP/IMAGENS_JKP/tesourareal.png',
+    Papel: '../DUELO_JKP/IMAGENS_JKP/papelreal.png',
+    Pedra: '../DUELO_JKP/IMAGENS_JKP/pedrareal.png'
+  };
 
-  //mapeando as teclas do teclado
-  document.addEventListener('DOMContentLoaded', function() {
-     // F5 (tarefa 5.3): sem dados de partida não há jogo. O redirecionamento
-     // ao menu já foi disparado na carga do módulo; aqui nada é registrado
-     // (sem listeners de teclado, sem UI de jogo, sem "null" na tela).
-     if (!partidaDisponivel) {
-       return;
-     }
-     // adicionando as imagens ao js
-    const imagemDinamica1 = document.getElementById('imagemDinamica1'); // Certifique-se de que o ID está correto
-    const imagemDinamica2 = document.getElementById('imagemDinamica2');
-        let jogadaP1 = null;
-        let jogadaP2 = null;
-        // Placar de rodadas vencidas (reiniciado junto com as vidas em "Jogar novamente")
-        let placarP1 = 0;
-        let placarP2 = 0;
-        // Estado da partida: após alguém chegar a 0 PV o teclado fica bloqueado
-        // até o clique em "Jogar novamente".
-        let partidaEncerrada = false;
+  // Imagem neutra de jogada coberta (B1): não existe imagem de arquivo, então
+  // usamos um estado visual via CSS + texto. Mantemos o src original e
+  // sobrepondo a classe .jogadaCoberta no CSS.
+  const IMG_COBERTA = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#222222"/><text x="50%" y="55%" font-size="20" fill="#fff" text-anchor="middle" dominant-baseline="middle">?</text></svg>';
 
-        // Objeto para rastrear quais teclas estão sendo pressionadas
-        let teclasPressionadas = {};
+  function resetarImagens() {
+    imagemDinamica1.src = IMAGEM_INICIAL1;
+    imagemDinamica2.src = IMAGEM_INICIAL2;
+    imagemDinamica1.classList.remove('jogadaCoberta');
+    imagemDinamica2.classList.remove('jogadaCoberta');
+  }
+  resetarImagens();
 
-        // Imagens no estado inicial (mesmos srcs do HTML) — restauradas a cada
-        // rodada resolvida e no reinício (tarefa 3.3).
-        const IMAGEM_INICIAL1 = '../DUELO_JKP/IMAGENS_JKP/papelreal.png';
-        const IMAGEM_INICIAL2 = '../DUELO_JKP/IMAGENS_JKP/tesourareal.png';
+  // ------------------------------------------------------------------
+  // Slots de efeitos + feedback
+  // ------------------------------------------------------------------
+  const habilidadesJogador1 = document.getElementById('habilidadesJogador1');
+  const habilidadesJogador2 = document.getElementById('habilidadesJogador2');
+  const statusJogada1 = document.getElementById('statusJogada1');
+  const statusJogada2 = document.getElementById('statusJogada2');
 
-        // ---- UI de feedback/fim de partida criada em runtime ------------
-        // Nenhum HTML foi alterado para isto (só a tag do script, permitida)
-        // e nenhum CSS novo foi criado: estilos mínimos inline.
-        const areaBotoes = document.getElementById('botaoVoltar');
+  const areaBotoes = document.getElementById('botaoVoltar');
 
-        // F4: slots de efeitos por rodada — elementos já existentes no HTML
-        // (#habilidadesJogador1/2); apenas texto via textContent, sem tocar
-        // em HTML/CSS.
-        const habilidadesJogador1 = document.getElementById('habilidadesJogador1');
-        const habilidadesJogador2 = document.getElementById('habilidadesJogador2');
+  const feedbackRodada = document.createElement('p');
+  feedbackRodada.id = 'feedbackRodada';
+  feedbackRodada.setAttribute('role', 'status');
+  feedbackRodada.style.textAlign = 'center';
+  feedbackRodada.style.fontWeight = 'bold';
+  feedbackRodada.style.minHeight = '1.4em';
+  feedbackRodada.style.margin = '6px 0';
+  areaBotoes.insertBefore(feedbackRodada, areaBotoes.firstChild);
 
-        const feedbackRodada = document.createElement('p');
-        feedbackRodada.id = 'feedbackRodada';
-        feedbackRodada.setAttribute('role', 'status');
-        feedbackRodada.style.textAlign = 'center';
-        feedbackRodada.style.fontWeight = 'bold';
-        feedbackRodada.style.minHeight = '1.4em';
-        feedbackRodada.style.margin = '6px 0';
-        areaBotoes.insertBefore(feedbackRodada, areaBotoes.firstChild);
+  const botaoJogarNovamente = document.createElement('button');
+  botaoJogarNovamente.id = 'jogarNovamente';
+  botaoJogarNovamente.type = 'button';
+  botaoJogarNovamente.textContent = 'Jogar novamente';
+  botaoJogarNovamente.style.display = 'none';
+  areaBotoes.appendChild(botaoJogarNovamente);
+  botaoJogarNovamente.addEventListener('click', reiniciarPartida);
 
-        const botaoJogarNovamente = document.createElement('button');
-        botaoJogarNovamente.id = 'jogarNovamente';
-        botaoJogarNovamente.type = 'button';
-        botaoJogarNovamente.textContent = 'Jogar novamente';
-        botaoJogarNovamente.style.display = 'none';
-        areaBotoes.appendChild(botaoJogarNovamente);
-        botaoJogarNovamente.addEventListener('click', reiniciarPartida);
+  function exibirFeedback(texto) {
+    feedbackRodada.textContent = texto;
+  }
 
-        function exibirFeedback(texto) {
-          feedbackRodada.textContent = texto;
+  function limparEfeitosExibidos() {
+    habilidadesJogador1.textContent = '';
+    habilidadesJogador2.textContent = '';
+  }
+
+  // F8 (B1): exibe os efeitos selecionados por cada jogador, visíveis a todos.
+  // Aceita tanto o formato B1 ({p1: {bencao|maldicao: efeito}, p2: {...}})
+  // quanto o formato legado F4 ({p1: {bencao, maldicao}, p2: {...}}).
+  function exibirEfeitosSorteados(efeitos) {
+    if (!efeitos) {
+      limparEfeitosExibidos();
+      return;
+    }
+    const descrever = (campo) => {
+      const lista = [];
+      for (const tipo of ['bencao', 'maldicao']) {
+        const efeito = campo && campo[tipo];
+        if (efeito && efeito.nome) {
+          lista.push(`${efeito.nome} (${tipo})`);
         }
+      }
+      return lista.length ? lista.join(' + ') : 'nenhum efeito selecionado';
+    };
+    habilidadesJogador1.textContent = descrever(efeitos.p1);
+    habilidadesJogador2.textContent = descrever(efeitos.p2);
+  }
 
-        // ---- F4: efeitos por rodada na UI (slots existentes + feedback) ----
-        function exibirEfeitosSorteados(efeitosRodada) {
-          habilidadesJogador1.textContent =
-            `${efeitosRodada.p1.bencao.nome} (bênção) + ` +
-            `${efeitosRodada.p1.maldicao.nome} (maldição)`;
-          habilidadesJogador2.textContent =
-            `${efeitosRodada.p2.bencao.nome} (bênção) + ` +
-            `${efeitosRodada.p2.maldicao.nome} (maldição)`;
-        }
+  // Quais dos efeitos sorteados AGIRam neste resultado (regras da ajuda).
+  function descreverEfeitosQueAgiram(resultado, efeitosRodada) {
+    const ativos = efeitosAtivos(resultado, efeitosRodada);
+    if (ativos.p1.length === 0 && ativos.p2.length === 0) {
+      return 'Nenhum efeito agiu nesta rodada.';
+    }
+    const parte = (rotulo, lista) =>
+      `${rotulo}: ${lista.length ? lista.map((efeito) => efeito.nome).join(', ') : 'nenhum'}`;
+    return (
+      `Efeitos que agiram — ${parte('Jogador 1', ativos.p1)} | ` +
+      `${parte('Jogador 2', ativos.p2)}.`
+    );
+  }
 
-        function limparEfeitosExibidos() {
-          habilidadesJogador1.textContent = '';
-          habilidadesJogador2.textContent = '';
-        }
+  // ------------------------------------------------------------------
+  // Container de seleção de efeitos (criado em runtime, não mexe em HTML)
+  // ------------------------------------------------------------------
+  const containerSelecao = document.createElement('section');
+  containerSelecao.id = 'selecaoEfeitos';
+  containerSelecao.style.display = 'none';
+  containerSelecao.style.textAlign = 'center';
+  containerSelecao.style.margin = '10px 0';
+  containerSelecao.setAttribute('aria-label', 'Seleção de efeitos da rodada');
+  areaBotoes.insertBefore(containerSelecao, feedbackRodada);
 
-        // Quais dos efeitos sorteados AGIRAM neste resultado (regras da ajuda).
-        function descreverEfeitosQueAgiram(resultado, efeitosRodada) {
-          const ativos = efeitosAtivos(resultado, efeitosRodada);
-          if (ativos.p1.length === 0 && ativos.p2.length === 0) {
-            return 'Nenhum efeito agiu nesta rodada.';
-          }
-          const parte = (rotulo, lista) =>
-            `${rotulo}: ${lista.length
-              ? lista.map((efeito) => efeito.nome).join(', ')
-              : 'nenhum'}`;
-          return (
-            `Efeitos que agiram — ${parte('Jogador 1', ativos.p1)} | ` +
-            `${parte('Jogador 2', ativos.p2)}.`
-          );
-        }
+  const tituloSelecao = document.createElement('p');
+  tituloSelecao.id = 'tituloSelecao';
+  tituloSelecao.style.fontWeight = 'bold';
+  tituloSelecao.style.marginBottom = '8px';
+  containerSelecao.appendChild(tituloSelecao);
 
-        function resetarImagens() {
-          imagemDinamica1.src = IMAGEM_INICIAL1;
-          imagemDinamica2.src = IMAGEM_INICIAL2;
-        }
+  const efeitosLista = document.createElement('div');
+  efeitosLista.id = 'efeitosLista';
+  efeitosLista.style.display = 'flex';
+  efeitosLista.style.gap = '10px';
+  efeitosLista.style.justifyContent = 'center';
+  efeitosLista.style.flexWrap = 'wrap';
+  containerSelecao.appendChild(efeitosLista);
 
-        function encerrarPartida() {
-          partidaEncerrada = true;
-          const vencedor = estaEncerrado(vidaP1) ? 'Jogador 2' : 'Jogador 1';
-          exibirFeedback(
-            `FIM DE PARTIDA: ${vencedor} venceu! ` +
-            `Placar final: ${placarP1} × ${placarP2}.`
-          );
-          botaoJogarNovamente.style.display = 'inline-block';
-        }
+  // ------------------------------------------------------------------
+  // Máquina de estados da rodada (B1)
+  // ------------------------------------------------------------------
+  const ESTADO_AGUARDANDO_INICIO = 'AGUARDANDO_INICIO';
+  const ESTADO_CONTAGEM_3S = 'CONTAGEM_3S';
+  const ESTADO_JOGADA = 'JOGADA';
+  const ESTADO_SELECAO_EFEITOS = 'SELECAO_EFEITOS';
+  const ESTADO_RESOLUCAO = 'RESOLUCAO';
+  const ESTADO_FIM = 'FIM';
 
-        function reiniciarPartida() {
-          vidaP1 = VIDA_INICIAL;
-          vidaP2 = VIDA_INICIAL;
-          placarP1 = 0;
-          placarP2 = 0;
-          partidaEncerrada = false;
-          jogadaP1 = null;
-          jogadaP2 = null;
-          teclasPressionadas = {};
-          atualizarHPs();
-          resetarImagens();
-          limparEfeitosExibidos(); // F4: nova partida sem efeitos na tela
-          exibirFeedback('');
-          botaoJogarNovamente.style.display = 'none';
-        }
+  let estadoAtual = ESTADO_AGUARDANDO_INICIO;
+  let partidaEncerrada = false;
 
-        // Função para verificar jogadas simultâneas (Fase 3: dano real, sem alert;
-        // Fase 4: efeitos novos a cada rodada, sorteados antes do feedback)
-        function verificarJogadas() {
-          if (jogadaP1 && jogadaP2) {
-            // Sorteio NOVO da rodada: 1 bênção + 1 maldição por jogador.
-            const efeitosRodada = { p1: sortearEfeitos(), p2: sortearEfeitos() };
-            exibirEfeitosSorteados(efeitosRodada);
+  // Jogadas da rodada (cobertas até a revelação simultânea).
+  let jogadaP1 = null;
+  let jogadaP2 = null;
 
-            // Lógica pura importada de jogo-logica.mjs (regra do jokenpô + efeitos)
-            const resultado = determinarVencedor(jogadaP1, jogadaP2);
-            const { danoP1, danoP2 } = calcularDano(resultado, efeitosRodada);
+  // Seleção explícita de efeitos pelo jogador (B1: 3 cartões, 1 clique lê / 2 cliques seleciona).
+  // Cada jogador pode selecionar 1 efeito dentre os 3 sorteados.
+  // Na mesma tela, a "vez" alterna automaticamente entre P1 e P2 após cada seleção.
+  const efeitoSelecionadoPorJogador = { p1: null, p2: null };
+  const efeitoLidoPorJogador = { p1: new Set(), p2: new Set() }; // ids já lidos (clique 1)
+  let jogadorDaVezSelecao = null; // 'p1' | 'p2'
 
-            vidaP1 = aplicarDano(vidaP1, danoP1);
-            vidaP2 = aplicarDano(vidaP2, danoP2);
-            atualizarHPs();
+  // Teclas pressionadas (A5: case-insensitive via toLowerCase).
+  let teclasPressionadas = {};
 
-            const efeitosTexto = descreverEfeitosQueAgiram(resultado, efeitosRodada);
+  // Timer
+  let idContagem = null;
+  const durat = 3;
+  const telaContagem = document.getElementById('contagem');
 
-            // Feedback visual da rodada (substitui os alerts)
-            if (resultado === 'EMPATE') {
-              const danoEmpate =
-                danoP1 === 0 && danoP2 === 0
-                  ? 'nenhum dano'
-                  : `dano: Jogador 1 -${danoP1} PV, Jogador 2 -${danoP2} PV`;
-              exibirFeedback(
-                `Empate (${jogadaP1} × ${jogadaP2}) — ${danoEmpate}. ` +
-                `${efeitosTexto} Placar: ${placarP1} × ${placarP2}.`
-              );
-            } else if (resultado === 'P1') {
-              placarP1 += 1;
-              const danoP1Extra =
-                danoP1 > 0 ? ` Jogador 1 perdeu ${danoP1} PV.` : '';
-              exibirFeedback(
-                `${nomeExibido1} venceu a rodada (${jogadaP1} derrota ${jogadaP2})! ` +
-                `Jogador 2 perdeu ${danoP2} PV.${danoP1Extra} ` +
-                `${efeitosTexto} Placar: ${placarP1} × ${placarP2}.`
-              );
-            } else {
-              placarP2 += 1;
-              const danoP2Extra =
-                danoP2 > 0 ? ` Jogador 2 perdeu ${danoP2} PV.` : '';
-              exibirFeedback(
-                `${nomeExibido2} venceu a rodada (${jogadaP2} derrota ${jogadaP1})! ` +
-                `Jogador 1 perdeu ${danoP1} PV.${danoP2Extra} ` +
-                `${efeitosTexto} Placar: ${placarP1} × ${placarP2}.`
-              );
-            }
+  // Elementos de estado
+  const msgEstado = document.getElementById('msgEstado');
+  const botaoIniciar = document.getElementById('iniciarRodada');
 
-            // Nova rodada: zera as jogadas e restaura as imagens ao inicial
-            jogadaP1 = null;
-            jogadaP2 = null;
-            resetarImagens();
+  function exibirEstado(texto) {
+    if (msgEstado) msgEstado.innerHTML = texto;
+  }
 
-            if (estaEncerrado(vidaP1) || estaEncerrado(vidaP2)) {
-              encerrarPartida();
-            }
-          }
-        }
+  // ------------------------------------------------------------------
+  // Timer (F5.1 reutilizado) — aceita callback opcional ao fim.
+  // ------------------------------------------------------------------
+  function timerSet(duracao, display, onFim) {
+    if (idContagem !== null) {
+      return; // contagem em andamento: NÃO reiniciar a cada keydown
+    }
+    let restante = duracao;
+    const formatar = (valor) => String(valor).padStart(2, '0');
+    const pintar = () => {
+      display.textContent = formatar(Math.floor(restante / 60)) + ':' + formatar(restante % 60);
+    };
+    pintar();
+    idContagem = setInterval(() => {
+      restante -= 1;
+      if (restante <= 0) {
+        restante = 0;
+        pintar();
+        clearInterval(idContagem);
+        idContagem = null;
+        if (onFim) onFim();
+        return;
+      }
+      pintar();
+    }, 1000);
+  }
 
-        // F5 (tarefa 5.2): teclas implementadas pelo jogo (W/A/D do P1,
-        // I/J/L do P2 e T do contador). Só elas chamam preventDefault, para
-        // a página não rolar durante a partida. As setas continuam fora do
-        // código; a ajuda foi reconciliada na F7 e cita I/J/L corretamente.
-        const TECLAS_DO_JOGO = new Set(['w', 'a', 'd', 'i', 'j', 'l', 't']);
+  // ------------------------------------------------------------------
+  // Iniciar rodada — tecla T ou botão (mesma tecla para a próxima rodada).
+  // ------------------------------------------------------------------
+  function iniciarRodada() {
+    if (estadoAtual !== ESTADO_AGUARDANDO_INICIO) {
+      return;
+    }
+    if (partidaEncerrada) {
+      return;
+    }
+    estadoAtual = ESTADO_CONTAGEM_3S;
+    limparEfeitosExibidos();
+    exibirEstado('Contagem iniciando... preparem-se!');
+    botaoIniciar.disabled = true;
+    telaContagem.textContent = '00:03';
+    timerSet(durat, telaContagem, () => {
+      // Guarda: se a rodada já avançou (ex.: ambos jogaram antes dos 3 s),
+      // o callback remanescente não deve alterar o estado nem re-sortear efeitos.
+      if (estadoAtual !== ESTADO_CONTAGEM_3S) {
+        return;
+      }
+      // Fim da contagem: se ambos já jogaram, vai direto para seleção;
+      // caso contrário entra em JOGADA esperando as jogadas restantes.
+      if (jogadaP1 && jogadaP2) {
+        irParaSelecaoEfeitos();
+      } else {
+        estadoAtual = ESTADO_JOGADA;
+        exibirEstado('Contagem acabou! Registrem suas jogadas (cobertas).');
+      }
+    });
+  }
 
-        // ---- F5 (tarefa 5.1): contador de início de partida --------------
-        // Antes: `timer = duracao, minutos, segundos` (vírgula inválida com
-        // variáveis não declaradas → ReferenceError em módulo/estrito), o
-        // setInterval nunca era limpo e era chamado de novo a cada keydown
-        // enquanto a tecla 't' ficava marcada (intervalos duplicados — dívida
-        // conhecida registrada na Fase 1). Agora: UM intervalo por contagem,
-        // guardado em `idContagem` (fora do listener, senão seria recriado a
-        // cada tecla) e limpo com `clearInterval` ao fim da contagem.
-        let idContagem = null; // id do setInterval ativo (null = sem contagem)
+  if (botaoIniciar) {
+    botaoIniciar.addEventListener('click', iniciarRodada);
+  }
 
-        function timerSet(duracao, display) {
-          if (idContagem !== null) {
-            return; // contagem em andamento: NÃO reiniciar a cada keydown
-          }
-          let restante = duracao;
-          const formatar = (valor) => String(valor).padStart(2, '0');
-          const pintar = () => {
-            display.textContent =
-              formatar(Math.floor(restante / 60)) + ':' + formatar(restante % 60);
-          };
-          pintar();
-          idContagem = setInterval(() => {
-            restante -= 1;
-            if (restante <= 0) {
-              restante = 0;
-              pintar();
-              clearInterval(idContagem); // fim da contagem: zero intervalos órfãos
-              idContagem = null;
-              return;
-            }
-            pintar();
-          }, 1000);
-        }
+  // ------------------------------------------------------------------
+  // Jogada coberta (B1): registra a jogada mas exibe estado neutro.
+  // ------------------------------------------------------------------
+  function registrarJogada(jogador, jogada) {
+    if (jogador === 'p1') {
+      jogadaP1 = jogada;
+      if (statusJogada1) {
+        statusJogada1.textContent = 'jogada registrada ✓';
+        statusJogada1.style.color = '#00ff4c';
+      }
+      imagemDinamica1.classList.add('jogadaCoberta');
+      imagemDinamica1.src = IMG_COBERTA;
+    } else {
+      jogadaP2 = jogada;
+      if (statusJogada2) {
+        statusJogada2.textContent = 'jogada registrada ✓';
+        statusJogada2.style.color = '#00ff4c';
+      }
+      imagemDinamica2.classList.add('jogadaCoberta');
+      imagemDinamica2.src = IMG_COBERTA;
+    }
+  }
 
-        const durat = 3;
-        // Destino: o <h3 id="contagem"> que o HTML já reserva para a contagem
-        // (escrever no <div> #blocoContagem destruía o filho a cada pintura).
-        const tela = document.getElementById('contagem');
+  // ------------------------------------------------------------------
+  // Seleção de efeitos: 3 cartões sorteados, 1 clique lê / 2 cliques seleciona.
+  // ------------------------------------------------------------------
+  function sortearTresEfeitos() {
+    // Embaralha cópia dos 6 efeitos e pega os 3 primeiros.
+    const copia = EFEITOS.slice();
+    for (let i = copia.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copia[i], copia[j]] = [copia[j], copia[i]];
+    }
+    return copia.slice(0, 3);
+  }
 
-        document.addEventListener('keydown', function(e) {
-          // F5 (tarefa 5.2): ignora auto-repeat — segurar a tecla não gera
-          // novos eventos de jogo (auto-repeat sem `e.repeat` já gerou dano
-          // real indevido; dívida registrada no backlog da F4).
-          if (e.repeat) {
-            return;
-          }
-          // F5 (tarefa 5.2): as teclas do jogo não devem rolar a página.
-          // F7: case-insensitive — com Shift o e.key vem maiúsculo ("W") e a
-          // comparação direta não neutralizava o scroll (o resto do fluxo usa
-          // e.key minúsculo e permanece idêntico).
-          if (TECLAS_DO_JOGO.has(e.key.toLowerCase())) {
-            e.preventDefault();
-          }
-          // Fase 3: partida encerrada (PV <= 0) — o teclado só reage de novo
-          // após o clique em "Jogar novamente" (que limpa este estado).
-          if (partidaEncerrada) {
-            return;
-          }
-          teclasPressionadas[e.key] = true; // Marca a tecla como pressionada
+  function montarCartaoEfeito(efeito) {
+    const cartao = document.createElement('div');
+    cartao.className = 'cartaoEfeito';
+    cartao.style.border = '2px solid #444';
+    cartao.style.borderRadius = '8px';
+    cartao.style.padding = '8px';
+    cartao.style.width = '150px';
+    cartao.style.background = '#111';
+    cartao.style.color = '#fff';
+    cartao.style.cursor = 'pointer';
+    cartao.style.userSelect = 'none';
 
-          // O timer só inicia na TECLA 't' em si — não como efeito colateral
-          // de outros keydowns enquanto 't' ficava marcada no objeto.
-          if (e.key === 't') {
-            timerSet(durat, tela);
-          }
-          
-          // Jogador 1 (teclas W, A, D)
-          if (teclasPressionadas['w']) {
-            jogadaP1 = 'Tesoura';
-            imagemDinamica1.src = "../DUELO_JKP/IMAGENS_JKP/tesourareal.png";
-          } else if (teclasPressionadas['a']) {
-            jogadaP1 = 'Papel';
-            imagemDinamica1.src = "../DUELO_JKP/IMAGENS_JKP/papelreal.png";
-          } else if (teclasPressionadas['d']) {
-            jogadaP1 = 'Pedra';
-            imagemDinamica1.src = "../DUELO_JKP/IMAGENS_JKP/pedrareal.png";
-          }
+    const nome = document.createElement('div');
+    nome.textContent = efeito.nome;
+    nome.style.fontWeight = 'bold';
+    nome.style.marginBottom = '4px';
+    cartao.appendChild(nome);
 
-          // Jogador 2 (teclas I, J, L)
-          if (teclasPressionadas['i']) {
-            jogadaP2 = 'Tesoura';
-            imagemDinamica2.src = "../DUELO_JKP/IMAGENS_JKP/tesourareal.png";
-          } else if (teclasPressionadas['j']) {
-            jogadaP2 = 'Papel';
-            imagemDinamica2.src = "../DUELO_JKP/IMAGENS_JKP/papelreal.png";
-          } else if (teclasPressionadas['l']) {
-            jogadaP2 = 'Pedra';
-            imagemDinamica2.src = "../DUELO_JKP/IMAGENS_JKP/pedrareal.png";
-          }
+    const descricao = document.createElement('div');
+    descricao.id = `desc-${efeito.id}`;
+    descricao.textContent = '(clique 1 vez para ler)';
+    descricao.style.fontSize = '12px';
+    descricao.style.color = '#aaa';
+    descricao.style.marginBottom = '6px';
+    cartao.appendChild(descricao);
 
-          // Verifica se ambos os jogadores já fizeram suas escolhas
-          verificarJogadas();
-        });
+    // Indicadores independentes por jogador: se P1 e P2 selecionarem o mesmo
+    // cartão, ambas as atribuições permanecem visíveis (não sobrescritas).
+    const indicadores = {
+      p1: document.createElement('div'),
+      p2: document.createElement('div')
+    };
+    for (const chave of ['p1', 'p2']) {
+      const el = indicadores[chave];
+      el.id = `indicador-${chave}-${efeito.id}`;
+      el.textContent = '';
+      el.style.fontSize = '11px';
+      el.style.color = '#00ff4c';
+      cartao.appendChild(el);
+    }
+    const atualizarBorda = () => {
+      const selecionados = ['p1', 'p2'].filter((c) => efeitoSelecionadoPorJogador[c] === efeito);
+      cartao.style.borderColor = selecionados.length
+        ? '#00ff4c'
+        : (efeitoLidoPorJogador.p1.has(efeito.id) || efeitoLidoPorJogador.p2.has(efeito.id))
+          ? '#ffd700'
+          : '#444';
+    };
 
-        document.addEventListener('keyup', function(e) {
-          // F5 (tarefa 5.2): keyup funcional (restaurado na correção 1.1) —
-          // libera a tecla para que ela não "jogue sozinha" nas rodadas seguintes.
-          teclasPressionadas[e.key] = false; // Reseta o estado da tecla ao ser solta
-        });
+    cartao.addEventListener('click', () => {
+      if (estadoAtual !== ESTADO_SELECAO_EFEITOS) {
+        return;
+      }
+      // Na mesma tela a "vez" alterna entre P1 e P2; só o jogador da vez interage.
+      const jogadorAtual = jogadorDaVezSelecao;
+      if (!jogadorAtual) {
+        return;
+      }
 
+      const chave = jogadorAtual;
+      const lidos = efeitoLidoPorJogador[chave];
+
+      if (!lidos.has(efeito.id)) {
+        // 1º clique: LER — revela a descrição.
+        lidos.add(efeito.id);
+        descricao.textContent = efeito.descricao;
+        descricao.style.color = '#ffd700';
+        atualizarBorda();
+        exibirEstado(`${nomeExibido(chave)} leu "${efeito.nome}". Clique novamente para selecionar.`);
+      } else if (efeitoSelecionadoPorJogador[chave] === null) {
+        // 2º clique: SELECIONAR — confirma a escolha.
+        efeitoSelecionadoPorJogador[chave] = efeito;
+        indicadores[chave].textContent = `${nomeExibido(chave)} selecionou`;
+        atualizarBorda();
+        exibirEstado(`${nomeExibido(chave)} selecionou "${efeito.nome}".`);
+        avancarVezSelecao();
+      } else {
+        // Já selecionou este efeito; não faz nada.
+        exibirEstado(`${nomeExibido(chave)} já selecionou "${efeito.nome}".`);
+      }
+    });
+
+    return cartao;
+  }
+
+  function nomeExibido(chave) {
+    return chave === 'p1' ? nomeExibido1 : nomeExibido2;
+  }
+
+  // Avança a vez de seleção de P1 para P2 (ou resolve quando ambos selecionaram).
+  function avancarVezSelecao() {
+    if (estadoAtual !== ESTADO_SELECAO_EFEITOS) {
+      return;
+    }
+    if (jogadorDaVezSelecao === 'p1') {
+      jogadorDaVezSelecao = 'p2';
+      exibirEstado(`Vez do ${nomeExibido('p2')}: selecione um efeito (clique 1× ler / 2× selecionar).`);
+    } else {
+      // P2 acabou de selecionar: ambos escolheram, vai para a resolução.
+      irParaResolucao();
+    }
+  }
+
+  function renderizarSelecaoEfeitos() {
+    efeitosLista.innerHTML = '';
+    const tres = sortearTresEfeitos();
+    tituloSelecao.textContent = 'Selecione um efeito (clique 1× para ler, 2× para selecionar)';
+    for (const efeito of tres) {
+      efeitosLista.appendChild(montarCartaoEfeito(efeito));
+    }
+    // Reinicia seleções dos jogadores para esta rodada. P1 começa.
+    efeitoSelecionadoPorJogador.p1 = null;
+    efeitoSelecionadoPorJogador.p2 = null;
+    efeitoLidoPorJogador.p1 = new Set();
+    efeitoLidoPorJogador.p2 = new Set();
+    jogadorDaVezSelecao = 'p1';
+    containerSelecao.style.display = '';
+  }
+
+  function efeitosSelecionadosParaCalculo() {
+    // Monta o objeto {p1: {bencao|maldicao: efeito}, p2: {...}} apenas com o que
+    // cada jogador selecionou (campo conforme o tipo do efeito).
+    const efeitos = { p1: {}, p2: {} };
+    for (const chave of ['p1', 'p2']) {
+      const efeito = efeitoSelecionadoPorJogador[chave];
+      if (efeito) {
+        efeitos[chave][efeito.tipo] = efeito;
+      }
+    }
+    return efeitos;
+  }
+
+  function irParaSelecaoEfeitos() {
+    // Cancela a contagem se ainda estiver ativa (ambos jogaram antes dos 3 s),
+    // evitando que o onFim dispare durante a seleção ou após a resolução.
+    if (idContagem !== null) {
+      clearInterval(idContagem);
+      idContagem = null;
+    }
+    estadoAtual = ESTADO_SELECAO_EFEITOS;
+    renderizarSelecaoEfeitos();
+    exibirEstado(`Vez do ${nomeExibido('p1')}: selecione um efeito (clique 1× ler / 2× selecionar).`);
+  }
+
+  function irParaResolucao() {
+    estadoAtual = ESTADO_RESOLUCAO;
+    containerSelecao.style.display = 'none';
+    resolverRodada();
+  }
+
+  // ------------------------------------------------------------------
+  // Resolução da rodada: revela jogadas, aplica dano, feedback.
+  // ------------------------------------------------------------------
+  function resolverRodada() {
+    // Revela as imagens (revelação simultânea B1).
+    imagemDinamica1.src = JOGADA_PARA_IMG[jogadaP1];
+    imagemDinamica2.src = JOGADA_PARA_IMG[jogadaP2];
+    imagemDinamica1.classList.remove('jogadaCoberta');
+    imagemDinamica2.classList.remove('jogadaCoberta');
+    if (statusJogada1) statusJogada1.textContent = jogadaP1;
+    if (statusJogada2) statusJogada2.textContent = jogadaP2;
+
+    // Modelo B1: usa os efeitos selecionados por cada jogador entre os 3 cartões.
+    const efeitosParaCalculo = efeitosSelecionadosParaCalculo();
+
+    // Exibe os efeitos sorteados/selecionados visíveis a todos (A3/A12).
+    exibirEfeitosSorteados(efeitosParaCalculo);
+
+    const resultado = determinarVencedor(jogadaP1, jogadaP2);
+    const { danoP1, danoP2 } = calcularDano(resultado, efeitosParaCalculo);
+
+    vidaP1 = aplicarDano(vidaP1, danoP1);
+    vidaP2 = aplicarDano(vidaP2, danoP2);
+    atualizarHPs();
+
+    if (resultado === 'P1') {
+      placarP1 += 1;
+    } else if (resultado === 'P2') {
+      placarP2 += 1;
+    }
+
+    const efeitosTexto = descreverEfeitosQueAgiram(resultado, efeitosParaCalculo);
+
+    if (resultado === 'EMPATE') {
+      const danoEmpate =
+        danoP1 === 0 && danoP2 === 0
+          ? 'nenhum dano'
+          : `dano: ${nomeExibido1} -${danoP1} PV, ${nomeExibido2} -${danoP2} PV`;
+      exibirFeedback(
+        `Empate (${jogadaP1} × ${jogadaP2}) — ${danoEmpate}. ` +
+        `${efeitosTexto} Placar: ${placarP1} × ${placarP2}.`
+      );
+    } else if (resultado === 'P1') {
+      const danoP1Extra = danoP1 > 0 ? ` ${nomeExibido1} perdeu ${danoP1} PV.` : '';
+      exibirFeedback(
+        `${nomeExibido1} venceu a rodada (${jogadaP1} derrota ${jogadaP2})! ` +
+        `${nomeExibido2} perdeu ${danoP2} PV.${danoP1Extra} ` +
+        `${efeitosTexto} Placar: ${placarP1} × ${placarP2}.`
+      );
+    } else {
+      const danoP2Extra = danoP2 > 0 ? ` ${nomeExibido2} perdeu ${danoP2} PV.` : '';
+      exibirFeedback(
+        `${nomeExibido2} venceu a rodada (${jogadaP2} derrota ${jogadaP1})! ` +
+        `${nomeExibido1} perdeu ${danoP1} PV.${danoP2Extra} ` +
+        `${efeitosTexto} Placar: ${placarP1} × ${placarP2}.`
+      );
+    }
+
+    // Zera jogadas e prepara para a próxima rodada (mesma tecla T inicia).
+    jogadaP1 = null;
+    jogadaP2 = null;
+    resetarImagens();
+    if (statusJogada1) statusJogada1.textContent = 'aguardando próxima rodada';
+    if (statusJogada2) statusJogada2.textContent = 'aguardando próxima rodada';
+
+    if (estaEncerrado(vidaP1) || estaEncerrado(vidaP2)) {
+      encerrarPartida();
+      return;
+    }
+
+    estadoAtual = ESTADO_AGUARDANDO_INICIO;
+    botaoIniciar.disabled = false;
+    exibirEstado('Pressione <kbd>T</kbd> ou clique em <strong>Iniciar rodada</strong> para a próxima rodada.');
+    telaContagem.textContent = '';
+  }
+
+  // ------------------------------------------------------------------
+  // Fim de partida / reinício
+  // ------------------------------------------------------------------
+  function encerrarPartida() {
+    partidaEncerrada = true;
+    const vencedor = estaEncerrado(vidaP1) ? nomeExibido2 : nomeExibido1;
+    exibirFeedback(
+      `FIM DE PARTIDA: ${vencedor} venceu! ` +
+      `Placar final: ${placarP1} × ${placarP2}.`
+    );
+    botaoJogarNovamente.style.display = 'inline-block';
+    estadoAtual = ESTADO_FIM;
+  }
+
+  function reiniciarPartida() {
+    vidaP1 = VIDA_INICIAL;
+    vidaP2 = VIDA_INICIAL;
+    placarP1 = 0;
+    placarP2 = 0;
+    partidaEncerrada = false;
+    jogadaP1 = null;
+    jogadaP2 = null;
+    teclasPressionadas = {};
+    efeitoSelecionadoPorJogador.p1 = null;
+    efeitoSelecionadoPorJogador.p2 = null;
+    atualizarHPs();
+    resetarImagens();
+    limparEfeitosExibidos();
+    exibirFeedback('');
+    botaoJogarNovamente.style.display = 'none';
+    containerSelecao.style.display = 'none';
+    estadoAtual = ESTADO_AGUARDANDO_INICIO;
+    botaoIniciar.disabled = false;
+    exibirEstado('Pressione <kbd>T</kbd> ou clique em <strong>Iniciar rodada</strong> para começar.');
+    telaContagem.textContent = '';
+  }
+
+  // ------------------------------------------------------------------
+  // Verifica se ambos jogaram (resolução antecipada se timer já acabou).
+  // ------------------------------------------------------------------
+  function verificarJogadas() {
+    if (estadoAtual !== ESTADO_JOGADA && estadoAtual !== ESTADO_CONTAGEM_3S) {
+      return;
+    }
+    if (jogadaP1 && jogadaP2) {
+      irParaSelecaoEfeitos();
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Teclado (F5.2): ignora auto-repeat, preventDefault, case-insensitive (A5).
+  // W/A/D = P1, I/J/L = P2, T = iniciar rodada.
+  // ------------------------------------------------------------------
+  const TECLAS_DO_JOGO = new Set(['w', 'a', 'd', 'i', 'j', 'l', 't']);
+
+  document.addEventListener('keydown', function(e) {
+    if (e.repeat) {
+      return;
+    }
+    const tecla = e.key.toLowerCase();
+
+    if (TECLAS_DO_JOGO.has(tecla)) {
+      e.preventDefault();
+    }
+
+    // Fim de partida: teclado bloqueado até "Jogar novamente".
+    if (partidaEncerrada) {
+      return;
+    }
+
+    teclasPressionadas[tecla] = true;
+
+    // Iniciar rodada com T (mesma tecla para a próxima rodada).
+    if (tecla === 't') {
+      iniciarRodada();
+      return;
+    }
+
+    // Durante a contagem ou jogada, registra jogadas cobertas.
+    if (estadoAtual === ESTADO_CONTAGEM_3S || estadoAtual === ESTADO_JOGADA) {
+      if (tecla === 'w') { registrarJogada('p1', 'Tesoura'); verificarJogadas(); }
+      else if (tecla === 'a') { registrarJogada('p1', 'Papel'); verificarJogadas(); }
+      else if (tecla === 'd') { registrarJogada('p1', 'Pedra'); verificarJogadas(); }
+      else if (tecla === 'i') { registrarJogada('p2', 'Tesoura'); verificarJogadas(); }
+      else if (tecla === 'j') { registrarJogada('p2', 'Papel'); verificarJogadas(); }
+      else if (tecla === 'l') { registrarJogada('p2', 'Pedra'); verificarJogadas(); }
+    }
   });
-  
-  
- 
-  
+
+  document.addEventListener('keyup', function(e) {
+    // F5.2: keyup funcional — libera a tecla para novas rodadas.
+    teclasPressionadas[e.key.toLowerCase()] = false;
+  });
+
+  // Exibe os efeitos iniciais nos slots (estado vazio, aguardando primeira rodada).
+  exibirEstado('Pressione <kbd>T</kbd> ou clique em <strong>Iniciar rodada</strong> para começar.');
+});
