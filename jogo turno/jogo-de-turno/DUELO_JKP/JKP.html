@@ -33,8 +33,9 @@
 
          <div id="hp1">
 
-          <h3>Vida: <span id="hpPlayer1" aria-label="Vida do Jogador 1"></span></h3>
-
+          <h3>Vida: <span id="hpPlayer1" aria-label="Vida do Jogador 1" aria-live="polite"></span></h3>
+          <!-- A14: placar persistente visível durante toda a partida -->
+          <p id="placarPersistente" class="placarPersistente" aria-label="Placar da partida" aria-live="polite">Placar: 0 × 0</p>
 
           <div class="blocoElementos">
 
@@ -42,29 +43,31 @@
 
            <h1 class="item nomeJogador" id="nomejogador1"></h1>
            <img class="item imagemDinamica" id="imagemDinamica1" src="../DUELO_JKP/IMAGENS_JKP/papelreal.png" alt="Jogada do Jogador 1">
-           <p class="item buffsDebuffs" id="statusJogada1" aria-label="Status da jogada do Jogador 1">aguardando próxima rodada</p>
-           <section class="item habilidades" id="habilidadesJogador1" aria-label="Efeitos ativos do Jogador 1">
-
-           </section>
+           <!-- F11: texto do efeito selecionado logo abaixo da imagem, apenas na resolução -->
+           <p class="item efeitoSelecionado" id="efeitoSelecionado1" aria-label="Efeito selecionado pelo Jogador 1" aria-live="polite" hidden></p>
+           <p class="item buffsDebuffs" id="statusJogada1" aria-label="Status da jogada do Jogador 1" aria-live="polite">aguardando próxima rodada</p>
+           <!-- A3: estado vazio claro, sem placeholder enganoso ("buff e maldições") -->
+           <section class="item habilidades" id="habilidadesJogador1" aria-label="Efeitos ativos do Jogador 1" aria-live="polite">Nenhum efeito sorteado ainda — inicie a rodada com T.</section>
 
            </section>
 
           </div>
          </div>
          <div id="blocoContagem">
-          <h3 id="contagem"></h3>
+          <h3 id="contagem" aria-label="Tempo restante da contagem" aria-live="polite"></h3>
          </div>
          <div id="blocoElementosFora">
-          <h3>Vida: <span id="hpPlayer2" aria-label="Vida do Jogador 2"></span></h3>
+          <h3>Vida: <span id="hpPlayer2" aria-label="Vida do Jogador 2" aria-live="polite"></span></h3>
           <div  class="blocoElementos">
 
           <section class="elementos1">
            <h1 class="item nomeJogador" id="nomejogador2"></h1>
            <img class="item imagemDinamica" id="imagemDinamica2" src="../DUELO_JKP/IMAGENS_JKP/tesourareal.png" alt="Jogada do Jogador 2">
-           <p class="item buffsDebuffs" id="statusJogada2" aria-label="Status da jogada do Jogador 2">aguardando próxima rodada</p>
-           <section class="item habilidades" id="habilidadesJogador2" aria-label="Efeitos ativos do Jogador 2">
-
-           </section>
+           <!-- F11: texto do efeito selecionado logo abaixo da imagem, apenas na resolução -->
+           <p class="item efeitoSelecionado" id="efeitoSelecionado2" aria-label="Efeito selecionado pelo Jogador 2" aria-live="polite" hidden></p>
+           <p class="item buffsDebuffs" id="statusJogada2" aria-label="Status da jogada do Jogador 2" aria-live="polite">aguardando próxima rodada</p>
+           <!-- A3: estado vazio claro antes da 1ª rodada -->
+           <section class="item habilidades" id="habilidadesJogador2" aria-label="Efeitos ativos do Jogador 2" aria-live="polite">Nenhum efeito sorteado ainda — inicie a rodada com T.</section>
 
           </section>
 
@@ -73,9 +76,13 @@
 
        </div>
 
-       <!-- Painel de estado da rodada e controles (A7: legenda de controles) -->
+       <!-- F10: faixa central da seleção de efeitos, abaixo dos dois blocos de jogador -->
+       <div id="faixaSelecao" class="faixaSelecao" aria-label="Faixa central de seleção de efeitos"></div>
+
+       <!-- Painel de estado da rodada e controles (A7: legenda de controles; A4: vez) -->
        <div id="painelEstado" class="painelEstado">
          <p id="msgEstado" class="msgEstado" aria-live="polite">Pressione <kbd>T</kbd> ou clique em <strong>Iniciar rodada</strong> para começar.</p>
+         <p id="indicadorVez" class="indicadorVez" role="status" aria-live="polite">Aguardando início da rodada</p>
          <div id="controlesRodada" class="controlesRodada">
            <button id="iniciarRodada" class="botaoIniciar" type="button">Iniciar rodada</button>
          </div>
@@ -87,7 +94,7 @@
        </div>
 
           <div id="botaoVoltar">
-              <button class="botaoVoltar" id="voltar" >voltar</button>
+              <button class="botaoVoltar" id="voltar" type="button">voltar</button>
            </div>
 
      </div>

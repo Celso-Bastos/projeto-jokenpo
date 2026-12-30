@@ -60,6 +60,12 @@ Os dois jogadores selecionam **ao mesmo tempo na mesma tela** (P1 = W/A/D, P2 = 
 4. **Revelação e resolução:** as jogadas são reveladas juntas, o dano é calculado (base −2 na vitória, 0 no empate, mais efeitos ativos) e o feedback é exibido.
 5. **Próxima rodada:** a mesma tecla **T** (ou o botão) inicia o próximo ciclo.
 
+**Auxílios de interface (F9):** `#indicadorVez` mostra quem já jogou e de quem é a vez de escolher efeito; `#placarPersistente` mantém o placar visível o tempo todo; os slots de efeitos começam com "Nenhum efeito sorteado ainda — inicie a rodada com T."; setas/espaço/PageUp não rolam a página durante a partida (Tab continua navegando); os cartões de efeito são acessíveis por Tab + Enter/Espaço; voltar ao menu durante uma partida em curso pede confirmação; botões de navegação travam contra clique duplo; a interface se adapta a telas de 320 px.
+
+**Layout da partida (Fase 10):** a seleção de efeitos fica na faixa central `#faixaSelecao`, abaixo dos dois blocos de jogador, com os 3 cartões `.cartaoEfeito` em linha centralizada (`#efeitosLista`). Cada cartão usa o mesmo padrão visual do bloco de jogador (`background-color:#222222`, `border-radius:10px`, `padding:20px`); borda `#444` (padrão), `#ffd700` (efeito lido) e `#00ff4c` (selecionado). A tela da partida é centralizada e sem scroll em desktop (1280×720 e 1366×768), mantendo adaptação sem overflow horizontal em 768/480/320 px.
+
+**Exibição do efeito selecionado (Fase 11):** ao resolver a rodada, o nome do efeito (bênção ou maldição) escolhido por cada jogador aparece em texto **junto com** a imagem da jogada (pedra, papel ou tesoura), logo abaixo dela e sem ícones; o texto some ao iniciar a próxima rodada ou reiniciar a partida.
+
 ## Regras
 
 - **Vida**: cada jogador começa com **10 pontos de vida (PV)**.
@@ -101,10 +107,14 @@ Os efeitos selecionados de cada jogador aparecem nos slots de efeitos da tela da
 │   ├── F4-tentativa-1.md
 │   ├── F5-tentativa-1.md
 │   ├── F6-tentativa-1.md
-│   └── F7-tentativa-1.md
+│   ├── F7-tentativa-1.md
+│   ├── F8-tentativa-1.md
+│   ├── F8-tentativa-2.md
+│   └── F9-tentativa-1.md
 ├── testes/
 │   ├── jogo-logica.test.mjs
 │   ├── efeitos.test.mjs
+│   ├── ciclo-b1.test.mjs
 │   ├── fluxo-jogo.smoke.mjs
 │   └── guarda-localstorage.smoke.mjs
 └── jogo turno/jogo-de-turno/
@@ -122,6 +132,7 @@ Os efeitos selecionados de cada jogador aparecem nos slots de efeitos da tela da
     └── DUELO_JKP/
         ├── JKP.html          # tela da partida (type="module", servidor local obrigatório)
         ├── JKP.js
+        ├── ciclo-rodada.mjs  # máquina de estados pura do ciclo B1, sem DOM
         ├── jogo-logica.mjs   # lógica pura do jogo, sem DOM
         ├── JKP.css
         └── IMAGENS_JKP/
@@ -140,9 +151,10 @@ Na raiz do repositório:
 node --test
 ```
 
-Isso executa os **47 testes**:
+Isso executa os **64 testes**:
 
 - `testes/jogo-logica.test.mjs` — Fase 3: lógica pura (15 testes)
 - `testes/efeitos.test.mjs` — Fase 4: bênçãos e maldições (32 testes)
+- `testes/ciclo-b1.test.mjs` — Fase 9: máquina de estados, timer 3 s, seleção de efeitos e acessibilidade do ciclo B1 (17 testes)
 
 Os arquivos `testes/fluxo-jogo.smoke.mjs` e `testes/guarda-localstorage.smoke.mjs` são testes de fumaça que não entram no `node --test`; rode-os individualmente com `node testes/<arquivo>.mjs`.

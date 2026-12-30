@@ -41,6 +41,13 @@
 - **Revisor (tentativa 2): `REVISAO: APROVADO`** — confirmou os 2 cenários críticos do timer corrigidos (sem re-sorteio, sem `T` bloqueado), indicadores independentes por jogador, `atualizarBorda()`, documentação coerente e 0 achados bloqueantes; 2 baixos (higiene de estado herdada, sem impacto funcional) + verificações de shell delegadas ao Coordenador (executadas e anexadas).
 - **Crítico (tentativa 2): `CRITICA: APROVADO`** — reanalisou independentemente os **7 caminhos do timer** (jogar <3 s, um <3 s + outro >3 s, ambos >3 s, `T` durante contagem, `T` durante seleção/resolução, fim de partida, "Jogar novamente"): **zero órfãos, re-sorteio, estado preso, `ReferenceError` ou `TypeError`**; confirmou inicialização de `efeitoLidoPorJogador`/`efeitoSelecionadoPorJogador` e indicadores por jogador; 2 baixos sem impacto funcional (`reiniciarPartida` não zera estados de seleção, mas `renderizarSelecaoEfeitos` os zera; `botaoIniciar.disabled` reabilitado em `reiniciarPartida`). Limitação de B1 (teclado compartilhado) declarada e aceita. *"Nada detectado que impeça a entrega técnica da F8."*
 
+## Commit e push (2026-12-27)
+
+- Autorização do usuário: *"faça os dois push"*.
+- Commit F8 **`fa1265c`** `feat: novo ciclo de rodada com jogada coberta e selecao de efeitos (F8)` · 11 arquivos · 1018+/373− (9 do jogo + `PLANO.md` + `F8-tentativa-1/2.md`).
+- Push `2b0e212..fa1265c  main -> main` — publicou **F7 (`da4f8fe`) + F8 (`fa1265c`)**; `origin/main` = `fa1265c`.
+- Não rastreados preservados (fora do commit): `PLANO-ATUALIZACOES.md`, `relatorios/AUDITORIA-F8.md`, `relatorios/REVISAO-AUDITORIA-F8.md`, `relatorios/audit-medicoes.mjs`, `servidor-local.mjs`.
+
 ## Situação
 
-**F8_APROVADA_TECNICAMENTE** (tentativa 2 · Revisor APROVADO + Crítico APROVADO · 0 correções na tentativa 2) — aguarda checklist manual do usuário e autorização separada de commit/push. HEAD `da4f8fe`, stage vazio, 47/47.
+**APROVADA e ENTREGUE** (tentativa 2 · Revisor APROVADO + Crítico APROVADO · commit `fa1265c` + push `2b0e212..fa1265c`); checklist manual do usuário permanece disponível; `node --test` 47/47.

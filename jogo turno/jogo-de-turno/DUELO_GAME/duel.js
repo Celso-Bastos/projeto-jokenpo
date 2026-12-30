@@ -79,9 +79,13 @@ function mostrarMsgNomes(texto) {
   msgNomes.style.display = texto ? '' : 'none';
 }
 
+// A8: trava de clique duplo no botão "Pronto"
+let navegando = false;
+
 // Função para salvar o nome dos jogadores e mudar de pagina
 function nomeJogadores(ev) {
   ev.preventDefault(); // Previne o comportamento padrão do botão (submeter o formulário)
+  if (navegando) return;
 
   // Pega os nomes dos jogadores
   const jogador1 = document.getElementById('jogador01').value;
@@ -96,6 +100,9 @@ function nomeJogadores(ev) {
 
   localStorage.setItem('jogador1', jogador1.trim());
   localStorage.setItem('jogador2', jogador2.trim());
+
+  navegando = true;
+  if (ev.currentTarget) ev.currentTarget.disabled = true;
 
   // Mostra a nova página e esconde a página atual
   window.location.href = "../DUELO_JKP/JKP.html";

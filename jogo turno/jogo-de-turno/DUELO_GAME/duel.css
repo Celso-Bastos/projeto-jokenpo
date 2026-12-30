@@ -154,6 +154,12 @@ input:focus-visible {
   outline-offset: 3px;
 }
 
+/* Contraste do placeholder dos inputs de nome sobre o fundo preto (>= 4,5:1) */
+input::placeholder {
+  color: #ccc;
+  opacity: 1;
+}
+
 /* Fase 7 - Parte 2: media queries - formulario de nomes sem overflow */
 @media (max-width: 768px) {
   .telaPrincipal {
@@ -205,6 +211,8 @@ input:focus-visible {
     font-size: 32px;
   }
   .jogadorBlock {
+    flex-direction: column;
+    align-items: center;
     gap: 20px;
     margin-left: 30px;
     margin-bottom: 20px;

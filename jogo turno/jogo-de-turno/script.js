@@ -1,9 +1,17 @@
+// A8: trava de clique duplo nos botões de navegação (evita redirecionamentos repetidos)
+let navegando = false;
+function irPara(destino, botao) {
+  if (navegando) return;
+  navegando = true;
+  if (botao) botao.disabled = true;
+  window.location.href = destino;
+}
 // função que possibilita o botão redirecionar a pessoa para a outra página
 document.getElementById("butao").addEventListener("click", function() {
-  window.location.href = "DUELO_GAME/duel.html";
+  irPara("DUELO_GAME/duel.html", this);
 });
 document.getElementById("butao1").addEventListener("click", function() {
-  window.location.href = "DUELO_AJUDA/ajuda.html";
+  irPara("DUELO_AJUDA/ajuda.html", this);
 });
 //quando o mouse passar por cima do botao ele muda de cor
 document.getElementById("butao").addEventListener("mouseenter", function() {
