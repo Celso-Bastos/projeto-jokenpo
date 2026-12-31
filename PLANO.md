@@ -15,7 +15,7 @@ localizado em `projeto-jokenpo/` (clonado de https://github.com/Celso-Bastos/pro
 | 4 — Bênçãos e maldições | ✅ APROVADA (Revisor + Crítico; 0 correções) | 1 | [F4-tentativa-1](relatorios/F4-tentativa-1.md) |
 | 5 — Fluxo, timer e robustez | ✅ APROVADA (Revisor + Crítico; 1 correção pontual no relatório, 0 em código) | 1 | [F5-tentativa-1](relatorios/F5-tentativa-1.md) |
 | 6 — Higiene do repositório | ✅ APROVADA e ENTREGUE (Revisor + Crítico; 1 rodada de correções, só no `README.md`, 0 em código; commit `2b0e212` + push `7bc56cd..2b0e212` com autorização) | 1 | [F6-tentativa-1](relatorios/F6-tentativa-1.md) |
-| 11 - Exibição do efeito selecionado junto com a imagem da jogada | ✅ F11_APROVADA_TECNICAMENTE (tentativa 1 · imagem da jogada varia e corresponde ao jogador + nome do efeito em texto abaixo · Revisor e Crítico APROVADO · aguarda checklist manual e autorização de commit/push) | 1 | [F11-tentativa-1](relatorios/F11-tentativa-1.md) |
+| 11 - Exibição do efeito selecionado junto com a imagem da jogada | ✅ APROVADA (tentativa 1 · `CONFIRMO A F11` em 2026-12-30 · commit `389a868` + push `fa1265c..389a868`) | 1 | [F11-tentativa-1](relatorios/F11-tentativa-1.md) |
 | 10 — Centralização da UI/UX (faixa de efeitos, sem scroll) | ✅ F10_APROVADA_TECNICAMENTE (tentativa 1 · 2 implementadores: Parte 1 OpenCode / Parte 2 FCC · 1 rodada de correção após pareceres · Revisor e Crítico APROVADO na 2ª rodada; aguarda checklist manual e autorização de commit/push) | 1 | [F10-tentativa-1](relatorios/F10-tentativa-1.md) |
 | 9 — Testes do ciclo B1 + polimento pós-auditoria | ✅ F9_APROVADA_TECNICAMENTE (tentativa 1 · 2 implementadores: Parte 1 OpenCode / Parte 2 FCC · Revisor APROVADO + Crítico APROVADO · 2 rodadas de correção; aguarda checklist manual + autorização de commit/push) | 1 | [F9-tentativa-1](relatorios/F9-tentativa-1.md) |
 | 8 — Novo ciclo B1 | ✅ APROVADA e ENTREGUE (tentativa 2 · Revisor APROVADO + Crítico APROVADO · 0 correções na tentativa 2 · commit `fa1265c` + push `2b0e212..fa1265c` com autorização; checklist manual pendente) | 2 | [F8-tentativa-2](relatorios/F8-tentativa-2.md) |
@@ -239,7 +239,7 @@ diff revisado antes de qualquer commit.
 - **Sem scroll** em **1280×720** e **1366×768**: `documentElement.scrollHeight <= innerHeight` e `scrollWidth <= innerWidth` em todos os estados da partida, inclusive durante a seleção de efeitos; sem overflow horizontal em 768/480/320 px.
 - Contraste ≥ 4,5:1 em todo texto (incluindo `#aaa`/`#7dff9c` dos cartões e estados lido/selecionado), `:focus-visible` nos cartões, Tab/Enter/Espaço funcionando; zero erros de console; CRLF/UTF-8 sem BOM; sem commit/stage/push.
 
-**Situação (2026-12-30): F11_APROVADA_TECNICAMENTE.** Usuário informou: *"A IMAGEM QUE APARECE NAO VARIA NEM CORRESPONDE AO QUE O JOGADOR SELECIONOU"*. Causa raiz: `resolverRodada()` definia a imagem pela jogada, mas chamava `resetarImagens()` no fim, restaurando papel/tesoura fixos e apagando `#statusJogada1/2`. Correção em `JKP.js` `96DFB33D…` (673 linhas, CRLF 673/673): `resetarImagens()` e o restore de `#statusJogada1/2` movidos para `onIniciarContagem` e `reiniciarPartida`; imagens e status da jogada revelada permanecem até a próxima rodada/reinício. Verificação: 3 rodadas com jogadas distintas (`papelreal.png`/`pedrareal.png`/`tesourareal.png` correspondentes a Papel/Pedra/Tesoura, `naturalWidth=89`), 36 combinações sem scroll/clipping/erros, 64/64, `node --check` OK, CRLF/BOM, HEAD `fa1265c`, stage vazio, sem commit/push. Arquivos finais: `JKP.html` `C9166E3A…`, `JKP.js` `96DFB33D…`, `JKP.css` `6A0D2533…`, `README.md` `0BDDAA28…`. Aguarda checklist manual do usuário e autorização separada de commit/push. **Histórico F11 (versões anteriores superadas):** Usuário informou: *"apareceu somente a bençao / maldiçao faltou a pedra ou papel ou tesoura"* — a interpretação anterior (substituir a imagem pelo texto) estava incorreta. Correção aplicada na própria F11 (sem nova fase): **a imagem de pedra/papel/tesoura permanece visível** e o **nome do efeito selecionado aparece logo abaixo**, sem ícones. Arquivos finais: `JKP.html` `C9166E3A…`, `JKP.js` `96DFB33D…`, `JKP.css` `6A0D2533…`, `README.md` `0BDDAA28…`. Verificação: 64/64, `node --check` OK, 36 combinações estado×viewport (desktop sem scroll/clipping e desvio 0,00; sem overflow horizontal; imagens `visibility:visible` na resolução/FIM; 0 erros de console), CRLF/UTF-8 sem BOM, sem commit/stage/push. Aguarda checklist manual do usuário e autorização separada de commit/push. **Histórico F11 (versões anteriores superadas):** 1ª rodada Revisor REPROVADO (M1 duplicação literal; B1 estados não medidos; B2 cabeçalho); correção 1/2 (`nomeEfeitoSelecionado`, 36 medições); 2ª rodada Revisor + Crítico APROVADOS; depois feedback visual do usuário levou à correção pós-aprovação (imagem visível + nome abaixo, sem `.ocultaNaRevelacao`, funções `exibirEfeitoAbaixoDaImagem`/`limparEfeitoAbaixoDaImagem`).
+**Situação (2026-12-30): F11_APROVADA_TECNICAMENTE.** Usuário informou: *"A IMAGEM QUE APARECE NAO VARIA NEM CORRESPONDE AO QUE O JOGADOR SELECIONOU"*. Causa raiz: `resolverRodada()` definia a imagem pela jogada, mas chamava `resetarImagens()` no fim, restaurando papel/tesoura fixos e apagando `#statusJogada1/2`. Correção em `JKP.js` `96DFB33D…` (673 linhas, CRLF 673/673): `resetarImagens()` e o restore de `#statusJogada1/2` movidos para `onIniciarContagem` e `reiniciarPartida`; imagens e status da jogada revelada permanecem até a próxima rodada/reinício. Verificação: 3 rodadas com jogadas distintas (`papelreal.png`/`pedrareal.png`/`tesourareal.png` correspondentes a Papel/Pedra/Tesoura, `naturalWidth=89`), 36 combinações sem scroll/clipping/erros, 64/64, `node --check` OK, CRLF/BOM, HEAD `fa1265c`, stage vazio, sem commit/push. Arquivos finais: `JKP.html` `C9166E3A…`, `JKP.js` `96DFB33D…`, `JKP.css` `6A0D2533…`, `README.md` `0BDDAA28…`. **Aprovação humana (2026-12-30):** `CONFIRMO A F11`; **commit `389a868` + push `fa1265c..389a868 main -> main` concluídos**; F11 **APROVADA**. **Histórico F11 (versões anteriores superadas):** Usuário informou: *"apareceu somente a bençao / maldiçao faltou a pedra ou papel ou tesoura"* — a interpretação anterior (substituir a imagem pelo texto) estava incorreta. Correção aplicada na própria F11 (sem nova fase): **a imagem de pedra/papel/tesoura permanece visível** e o **nome do efeito selecionado aparece logo abaixo**, sem ícones. Arquivos finais: `JKP.html` `C9166E3A…`, `JKP.js` `96DFB33D…`, `JKP.css` `6A0D2533…`, `README.md` `0BDDAA28…`. Verificação: 64/64, `node --check` OK, 36 combinações estado×viewport (desktop sem scroll/clipping e desvio 0,00; sem overflow horizontal; imagens `visibility:visible` na resolução/FIM; 0 erros de console), CRLF/UTF-8 sem BOM, sem commit/stage/push. Aguarda checklist manual do usuário e autorização separada de commit/push. **Histórico F11 (versões anteriores superadas):** 1ª rodada Revisor REPROVADO (M1 duplicação literal; B1 estados não medidos; B2 cabeçalho); correção 1/2 (`nomeEfeitoSelecionado`, 36 medições); 2ª rodada Revisor + Crítico APROVADOS; depois feedback visual do usuário levou à correção pós-aprovação (imagem visível + nome abaixo, sem `.ocultaNaRevelacao`, funções `exibirEfeitoAbaixoDaImagem`/`limparEfeitoAbaixoDaImagem`).
 
 **Situação F10 (2026-12-28): F10_APROVADA_TECNICAMENTE.** **Parte 1 (OpenCode):** `#faixaSelecao` em `.tela` logo após `.elementosTela`/`.grupoElementos` (abaixo dos dois blocos) e antes de `#painelEstado`; `#selecaoEfeitos` montado em `#faixaSelecao` (fora de `#botaoVoltar`); estilos inline visuais removidos; `JKP.html` `B813E49FDD40B4C2…` (109 linhas), `JKP.js` `5841A3D56641FB3F…` (624 linhas). **Parte 2 (FCC):** `JKP.css` final com 655 linhas, 12.768 B, CRLF 655/655, SHA `8410F287BF9D8B0E…`, sem `overflow:hidden` — `.cartaoEfeito` no padrão de `.blocoElementos` (`#222222`, `border-radius:10px`, `padding:20px`, 300px no desktop; 140 px em 480/375; 144 px em 320), `#efeitosLista` em linha centralizada, `#tituloSelecao`/indicadores estilizados, `#avisoServidor:empty{display:none}`, desktop `@media (min-width:769px)` com `.tela` em coluna centralizada, header 64px, e correções de overflow horizontal nas media queries 768/480/320; `README.md` com parágrafo "Layout da partida (Fase 10)". A entrega inicial do FCC e a correção 1 foram reprovadas na medição do Coordenador (conteúdo cortado por `overflow:hidden`; overflow horizontal em 768/480/375/320) e a correção 2 falhou na seleção (`.tela` em linha) — sanadas na correção 2 + complemento. **Pareceres:** 1ª rodada: Revisor APROVADO, Crítico REPROVADO (A1: blocos/contador +76 px à direita em desktop por `#avisoServidor` vazio como item flex com `space-around`; M1: regra `.cartaoEfeito{width:140px}` em `@media (max-width:480px)` morta por vir antes da base). Correção 3 (rodada 1/2 após pareceres, somente `JKP.css`) aplicada e remedida; 2ª rodada: **Revisor APROVADO + Crítico APROVADO**, critérios 1–6 satisfeitos. **Verificação final (Edge headless + CDP):** em 1280×720 e 1366×768 `scrollHeight = innerHeight` e `scrollWidth = clientWidth` em inicial, contagem, seleção, cartão lido, resultado e FIM, nada fora da viewport, sem clipping; blocos/contador/faixa centralizados com desvio 0,00; cartões 300×87 (`#222`, raio 10, padding 20); 768/480/375/320 sem overflow horizontal; 0 erros de console; Tab/Espaço/Enter reais e `:focus-visible` OK; contraste mínimo 6,18:1 (≥ 4,5:1); `node --test` **64/64**; `node --check` OK; `ciclo-rodada.mjs`, `jogo-logica.mjs` e `testes/` intocados; sem commit/stage/push. **Pendente:** checklist manual do usuário (critério de aceitação humana) e autorização explícita e separada de commit/push (F9 + F10 + metadados/relatórios). `relatorios/F10-entrega-FCC.md` (criado pelo FCC fora do escopo, da 1ª entrega) é artefato superado e não integra o relatório oficial.
 
@@ -263,6 +263,73 @@ diff revisado antes de qualquer commit.
 - Revisor e Crítico em sessões próprias, nesta ordem; até 2 rodadas de correção por tentativa; checklist manual do usuário e autorização separada de commit/push.
 
 **Início da F11 (2026-12-29):** autorização `pode iniciar a f11` com antecessora `F10_APROVADA_TECNICAMENTE`. Integridade inicial: HEAD `fa1265c` (= `origin/main`), stage vazio, `node --test` **64/64 exit 0**, `git status` = 10 ` M` + 10 `??`, hashes `JKP.html` `B813E49FDD40B4C2…`, `JKP.js` `5841A3D56641FB3F…`, `JKP.css` `8410F287BF9D8B0E…`. Artefato: `relatorios/F11-tentativa-1.md`.
+
+---
+
+## Fase 12 — Auditoria completa de UX/UI do jogo
+
+**Mensagem autorizadora do usuário (2026-12-30):** *"AGORA FAÇA UMA AUDITORIA DO UX E UI DE TODO O JOGO"*, após `CONFIRMO A F11`, `OK PODE FAZER O COMMIT` e `PODE FAZER O PUSH`.
+
+**Objetivo:** auditar **somente leitura** toda a interface e experiência do jogo THE DUEL (`index.html`, `duel.html`, `duel.css`, `duel.js`, `style.css`, `script.js`, `ajuda.html`, `ajuda.css`, `JKP.html`, `JKP.css`, `JKP.js`, `ciclo-rodada.mjs`, `jogo-logica.mjs`), sem alterar código nem commitar/pushar. Avaliar: layout/centralização e responsividade (320–1366+), scroll/overflow/clipping, contraste WCAG ≥ 4,5:1, foco visível e navegação por teclado, ARIA/leitores de tela, estados de erro/aviso (inclusive imagens quebradas), consistência visual entre telas, clareza das instruções e feedback ao jogador, acessibilidade de botões/alvos, e coerência com os requisitos aprovados de F7–F11. Entregar lista priorizada de achados (bloqueante/alto/médio/baixo/informativo) com arquivo:linha, evidência mensurável quando aplicável e recomendação concreta — **sem implementar**.
+
+**Critérios:** nenhuma alteração de arquivos do jogo nem de configuração; `node --test` 64/64 preservado; HEAD `389a868` (= `origin/main`); relatório em `relatorios/F12-tentativa-1.md`; Revisor e Crítico em sessões próprias, nesta ordem; nenhuma próxima fase de implementação aberta sem pedido e autorização específicos do usuário.
+
+**Início da F12 (2026-12-30):** autorização `AGORA FAÇA UMA AUDITORIA DO UX E UI DE TODO O JOGO` com antecessora `F11 APROVADA`. Integridade: HEAD `389a868`, `origin/main` `389a868`, `node --test` 64/64, status: 2 ` M` (`PLANO.md`, `relatorios/F11-tentativa-1.md` — registro da aprovação humana após o push) + 3 `??` (`servidor-local.mjs`, `relatorios/audit-medicoes.mjs`, `relatorios/F10-entrega-FCC.md`). Artefato: `relatorios/F12-tentativa-1.md`.
+
+**Auditoria F12 concluída (2026-12-30):** Revisor **APROVADO** (2ª rodada) + Crítico **APROVADO** (sessões próprias, apenas leitura). 20 achados identificados, 0 BLOQUEANTE, 3 ALTO, 7 MÉDIO, 8 BAIXO, 2 INFORMATIVO. F12 **APROVADA_TECNICAMENTE**.
+
+---
+
+## Fase 13 — Game Classic: Estilo retro 16-bit (opcional)
+
+**Mensagem autorizadora do usuário (2026-12-30):** *"vou querer o game classic"* — escolha de tema visual após auditoria.
+
+**Objetivo:** aplicar o tema **"Game Classic"** (identidade retro 16-bit) a todo o jogo, mantendo a estrutura existente. Paleta: preto puro `#000`, vermelho `#d10000`, verde HP `#00ff4c`, ciano neon. Tipografia monospace (Courier New) para reforçar o clássico. Botões com bordas brancas, efeitos de sombra e transformação.
+
+**Escopo:**  
+| Arquivo | Alterações |
+|---------|------------|
+| `style.css` | Novo tema completo para HOME |
+| `DUELO_GAME/duel.css` | Estilo retro para tela de nomes |
+| `DUELO_AJUDA/ajuda.css` | Consistência visual do modo ajuda |
+| `DUELO_JKP/JKP.css` | Partida com tema clássico 16-bit |
+| `script.js` | Hover `#ff0000` → `#d10000` (conserto 4,00:1 → 5,66:1) |
+
+**Critérios de aceitação:**  
+- Cores WCAG ≥ 4,5:1 em todo elemento  
+- Fonte `Courier New` com fallback monospace  
+- Botões com `:active { transform: translateY(2px) }`  
+- Zero alterações no HTML/JS lógica  
+- `node --test` 64/64 preservado  
+
+**Sugestão de implantação:** usar CSS custom properties (`:root { --vermello: #d10000; --preto: #000; --branco: #fff; --verde: #00ff4c; --fuente: 'Courier New', monospace; }`) e substituir gradualmente.
+
+---
+
+## Fase 14 — Higiene de estilos e consistência visual (F13-F16)
+
+**Objetivo:** consolidar os achados médios e baixos da auditoria F12 sobre estilos (M1, M4, M5, M6, M7, B1–B8) em um lote de melhoria visual.
+
+| # | Tarefa | Arquivo |
+|---|--------|---------|
+| F13.1 | Padronizar fontes e fallback | todos `.css` |
+| F13.2 | Corrigir hover `script.js` 4,00:1 | `script.js:18,26` |
+| F13.3 | Ajustar links de menu 17→24px | `style.css`, `jkp.css`, `ajuda.css` |
+| F13.4 | Unificar padding base | `body{margin:0}` |
+| F14.1 | Corrigir overflow 320px | `duel.css` |
+| F14.2 | Limpar código morto JKP.js | `teclasPressionadas`, `durat`, `ESTADO_AGUARDANDO_INICIO` |
+| F14.3 | Ajustar borda hover cartões | `JKP.css:382-385` (`#ffd700` → `#666`) |
+| F14.4 | Limpar `#contagem` no FIM | `JKP.js:561-568` |
+
+**Critérios:** todas as recomendações de F12 executadas, sem regressão, `node --test` 64/64.
+
+---
+
+## Solicitação de auditoria + plano de atualizações (2026-12-26)
+
+**Mensagem do usuário:** *"ok quero que faça um plano de atualizaçao deste jogo. antes, faça uma auditoria completa apontando possiveis problemas na ux na ui e melhorias em algumas mecanicas do jogo... adicione um botao para iniciar a partida e uma tecla tambem / ao clicar inicia um timer de 3 segundos / nenhum dos dois jogadores veem o que cada um colocou somente quem clicou sabe / depois vem a seleçao de bençao e maldicoes / aparece 3 delas sorteadas aleatoriamente onde vc LÊ O que ela faz clicando 1 vez e seleciona ela clicando 2 vezes / as maldiçoes e bençaos na partida sao visiveis a todos / para a proxima rodada a mesma tecla deve iniciar / obs: essa auditoria inicial deve ser feita inteiramente pelo fcc e so revisada pelo open code, para melhor desempenho, cria metricas e coisas que o fcc devaa trazer para concluir a soliciataçao servindo como teste tambem."*
+
+**Regime:** auditoria e métricas **inteiramente pelo FCC** (`fcc-claude`), **revisão somente pelo OpenCode**; nenhuma implementação autorizada nesta solicitação (o plano de atualizações é proposta para aprovação futura). Artefatos: `relatorios/AUDITORIA-F8.md` (FCC) + `PLANO-ATUALIZACOES.md` (proposta fracionada em 2 partes por fase, conforme a regra desde a F6). **Decisão arquitetural pendente do usuário:** sigilo real entre jogadores no mesmo navegador vs privacidade por etapa (ver auditoria).
 
 ---
 
