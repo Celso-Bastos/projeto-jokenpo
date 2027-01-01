@@ -1,3 +1,5 @@
+/* THE DUEL - Game Classic (16-bit Retro Theme) - DUELO_GAME */
+
 html {
   height: 100%;
   width: 100%;
@@ -7,82 +9,77 @@ html {
   margin: 0;
   padding: 0;
 }
-body , html {
-  background-color: black;
-  color: white;
-  
-  
+body, html {
+  background-color: #000;
+  color: #fff;
+  font-family: 'Courier New', Courier, monospace;
 }
+
 .telaPrincipal {
   display: flex;
-  
-  
-  justify-content: flex-start;
-  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  align-content: center;
-
-
-  height: fit-content;
+  flex-direction: column;
+  min-height: 100vh;
+  height: auto;
 }
+
 /*.textoTitulo, textoInferior {
   align-items: center;
   justify-content: center;
   text-align: center;
-}
-*/
-.jogador1, jogador2 {
+} */
+.jogador1, .jogador2 {
   width: -webkit-max-content;
-  
+}
 
-}
-#textoSuperior{
-  font-size: 60px;
-  text-align: center;
-}
-.jogadorInterno{
+.jogadorInterno {
   width: fit-content;
   text-align: center;
-  
   font-size: 55px;
-  
+  text-shadow: 0 0 4px #d10000;
 }
 
-.inputJogador{
+.inputJogador {
   width: 400px;
   height: 100px;
-  
   font-size: 60px;
   text-align: center;
   border-radius: 30px;
+  border: 3px solid #fff;
+  background: #222;
+  color: #fff;
+  transition: box-shadow 0.15s ease;
+}
+.inputJogador:focus {
+  box-shadow: inset 0 0 0 2px #fff, 0 0 8px #d10000;
 }
 .textoInferior {
   font-size: 50px;
-
-  
+  text-shadow: 0 0 4px #d10000;
 }
-.jogadorBlock{
+
+.jogadorBlock {
   display: flex;
   align-items: center;
-  
   margin-top: 50px;
   margin-bottom: 50px;
-  
-  
   justify-content: space-around;
   flex-direction: row;
 }
-/* efeito digitando no css*/
+
+/* efeito digitando no css - estilo retro */
 .textoDigitado {
-  font-family: monospace;
+  font-family: 'Courier New', Courier, monospace;
   text-align: center;
   font-size: 30px;
   white-space: pre-line;
   overflow: hidden;
-  border-right: 2px solid #ffffff;
+  border-right: 2px solid #fff;
   padding: 5px;
   margin: 20px;
   animation: blink-caret 0.75s step-end infinite;
+  color: #d10000;
 }
 
 @keyframes blink-caret {
@@ -90,10 +87,9 @@ body , html {
     border-color: transparent;
   }
   50% {
-    border-color: white;
+    border-color: #fff;
   }
 }
-
 
 /* Adiciona uma classe para esconder o formulário inicialmente e define a transição */
 .efeitoAparecimento {
@@ -110,40 +106,49 @@ body , html {
   opacity: 1;
   transform: translateY(0);
 }
+
 .textoDigitadoAbaixo {
-  font-family: monospace;
+  font-family: 'Courier New', Courier, monospace;
   text-align: center;
   font-size: 30px;
   white-space: pre-line;
   overflow: hidden;
-  border-right: 2px solid #ffffff;
+  border-right: 2px solid #fff;
   padding: 5px;
   margin: 20px;
   animation: blink-caret 0.75s step-end infinite;
+  color: #d10000;
 }
-.botaoPronto-block{
-  
+
+.botaoPronto-block {
   display: flex;
   align-items: center;
   justify-content: center;
   margin-top: 50px;
   margin-bottom: 50px;
-  
-}
-.botaoPronto{
-  width: 200px;
-  height: 100px;
-  background: linear-gradient(to right, #d10000, black);
-  color: white;
-  border: none;
-  border-radius: 10px;
-  font-family: jetbrains mono;
-  font-size: 55px;
-  transition: box-shadow 0.3s ease;
 }
 
-.botaoPronto:hover{
-   box-shadow: 4px 4px 6px rgb(54, 54, 54, 0.4);
+.botaoPronto {
+  width: 200px;
+  height: 100px;
+  background: linear-gradient(to right, #d10000, #000);
+  color: #fff;
+  border: 3px solid #fff;
+  border-radius: 8px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 55px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #000;
+  transition: box-shadow 0.15s ease;
+}
+
+.botaoPronto:hover {
+  box-shadow: inset 0 0 0 2px #fff, 0 0 8px #00ffff;
+}
+
+.botaoPronto:active {
+  transform: translateY(2px);
 }
 
 /* Fase 7 - Parte 2: foco visivel para elementos interativos (a, button, input) */
@@ -156,7 +161,7 @@ input:focus-visible {
 
 /* Contraste do placeholder dos inputs de nome sobre o fundo preto (>= 4,5:1) */
 input::placeholder {
-  color: #ccc;
+  color: #b3b3b3;
   opacity: 1;
 }
 
@@ -164,9 +169,6 @@ input::placeholder {
 @media (max-width: 768px) {
   .telaPrincipal {
     padding: 0 12px;
-  }
-  #textoSuperior {
-    font-size: 42px;
   }
   .jogadorInterno {
     font-size: 40px;
@@ -198,23 +200,23 @@ input::placeholder {
   .telaPrincipal {
     padding: 0 8px;
   }
-  #textoSuperior {
-    font-size: 30px;
-  }
   .jogadorInterno {
     font-size: 30px;
   }
   .inputJogador {
     width: 94vw;
-    max-width: 320px;
+    max-width: 280px;
     height: 60px;
     font-size: 32px;
+    padding: 8px;
+    box-sizing: border-box;
   }
   .jogadorBlock {
     flex-direction: column;
     align-items: center;
     gap: 20px;
-    margin-left: 30px;
+    margin-left: 0;
+    margin-right: 0;
     margin-bottom: 20px;
   }
   .botaoPronto {
@@ -224,5 +226,37 @@ input::placeholder {
   }
   .textoInferior {
     font-size: 28px;
+  }
+}
+
+@media (max-width: 320px) {
+  .telaPrincipal {
+    padding: 0 4px;
+  }
+  .jogadorInterno {
+    font-size: 24px;
+  }
+  .inputJogador {
+    width: 92vw;
+    max-width: 240px;
+    height: 50px;
+    font-size: 24px;
+    padding: 4px;
+  }
+  .jogadorBlock {
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .botaoPronto {
+    width: 120px;
+    height: 55px;
+    font-size: 26px;
+  }
+  .textoInferior {
+    font-size: 22px;
+  }
+  .botaoPronto-block {
+    margin-top: 20px;
+    margin-bottom: 20px;
   }
 }

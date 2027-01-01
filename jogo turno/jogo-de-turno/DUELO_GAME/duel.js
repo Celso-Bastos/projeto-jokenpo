@@ -62,6 +62,8 @@ let msgNomes = document.getElementById('msgNomes');
 if (!msgNomes) {
   msgNomes = document.createElement('p');
   msgNomes.id = 'msgNomes';
+  msgNomes.setAttribute('role', 'alert');
+  msgNomes.setAttribute('aria-live', 'assertive');
   msgNomes.style.color = '#ff6f61';
   msgNomes.style.textAlign = 'center';
   msgNomes.style.margin = '10px 0';

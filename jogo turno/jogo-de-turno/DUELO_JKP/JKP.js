@@ -262,17 +262,11 @@ document.addEventListener('DOMContentLoaded', function() {
   // Máquina de estados da rodada (B1) — extraída para ciclo-rodada.mjs (F9).
   // O comportamento aprovado na F8 é preservado: hooks apenas sincronizam o DOM.
   // ------------------------------------------------------------------
-  const ESTADO_AGUARDANDO_INICIO = ESTADOS.AGUARDANDO_INICIO;
   const ESTADO_CONTAGEM_3S = ESTADOS.CONTAGEM_3S;
   const ESTADO_JOGADA = ESTADOS.JOGADA;
-  const ESTADO_SELECAO_EFEITOS = ESTADOS.SELECAO_EFEITOS;
   const ESTADO_RESOLUCAO = ESTADOS.RESOLUCAO;
   const ESTADO_FIM = ESTADOS.FIM;
 
-  // Teclas pressionadas (A5: case-insensitive via toLowerCase).
-  let teclasPressionadas = {};
-
-  const durat = 3;
   const telaContagem = document.getElementById('contagem');
 
   // Elementos de estado
@@ -565,6 +559,12 @@ document.addEventListener('DOMContentLoaded', function() {
       `Placar final: ${placarP1} × ${placarP2}.`
     );
     botaoJogarNovamente.style.display = 'inline-block';
+    if (telaContagem) {
+      // F14.7: limpa o texto no FIM. NÃO mexer em `hidden` aqui: `#contagem` nunca
+      // recebe `hidden` (JKP.html) e reverter o atributo em `reiniciarPartida`/
+      // `onIniciarContagem` era fácil de esquecer → regressão da 2ª partida.
+      telaContagem.textContent = '';
+    }
   }
 
   function reiniciarPartida() {
@@ -572,7 +572,6 @@ document.addEventListener('DOMContentLoaded', function() {
     vidaP2 = VIDA_INICIAL;
     placarP1 = 0;
     placarP2 = 0;
-    teclasPressionadas = {};
     ciclo.reiniciarPartida();
     atualizarHPs();
     atualizarPlacar(); // A14
@@ -623,8 +622,6 @@ document.addEventListener('DOMContentLoaded', function() {
       return;
     }
 
-    teclasPressionadas[tecla] = true;
-
     // Iniciar rodada com T (mesma tecla para a próxima rodada; Shift+T funciona).
     if (acao.tipo === 'iniciar') {
       iniciarRodada();
@@ -639,7 +636,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
   document.addEventListener('keyup', function(e) {
     // F5.2: keyup funcional — libera a tecla para novas rodadas.
-    teclasPressionadas[normalizarTecla(e.key)] = false;
   });
 
   // ------------------------------------------------------------------

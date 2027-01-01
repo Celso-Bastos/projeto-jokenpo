@@ -1,49 +1,93 @@
+/* THE DUEL - Game Classic (16-bit Retro Theme) */
+
+/* Reset e base */
 html {
   height: 100%;
   width: 100%;
 }
-html , body {
-  background-color: black;
-  color: white;
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
+html, body {
+  background-color: #000;
+  color: #fff;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+/* Variáveis da paleta Game Classic */
+:root {
+  --preto: #000;
+  --vermelho: #d10000;
+  --verde: #00ff4c;
+  --ciano: #00ffff;
+  --branco: #fff;
+}
+
+/* Título principal - efeito 16-bit */
 .titulo{
   font-size: 30px;
-  font-family: comic sans ms;
+  font-family: 'Courier New', Courier, monospace;
+  text-shadow: 0 0 4px #d10000, 0 0 8px #d10000;
 }
 
 
   
+/* Botões principais - estilo retro */
 #butao {
   width: 250px;
   height: 100px;
   margin: 10px;
-  background: linear-gradient(to right, #d10000, black);
-  color: white;
-  border: none;
-  border-radius: 10px;
-  font-family: jetbrains mono;
+  background: linear-gradient(to right, #d10000, #000);
+  color: #fff;
+  border: 3px solid #fff;
+  border-radius: 8px;
+  font-family: 'Courier New', Courier, monospace;
   font-size: 35px;
+  font-weight: bold;
+  cursor: pointer;
+  text-shadow: 0 2px 0 #000;
+  transition: box-shadow 0.15s ease;
+}
+#butao:hover {
+  box-shadow: inset 0 0 0 2px #fff, 0 0 8px #00ffff;
+}
+#butao:active {
+  transform: translateY(2px);
 }
 #butao1 {
   width: 250px;
   height: 100px;
   margin: 10px;
-  background: linear-gradient(to right, #d10000, black);
-  color: white;
-  border: none;
-  border-radius: 10px;
-  font-family: jetbrains mono;
+  background: linear-gradient(to right, #d10000, #000);
+  color: #fff;
+  border: 3px solid #fff;
+  border-radius: 8px;
+  font-family: 'Courier New', Courier, monospace;
   font-size: 35px;
+  font-weight: bold;
+  cursor: pointer;
+  text-shadow: 0 2px 0 #000;
+  transition: box-shadow 0.15s ease;
+}
+#butao1:hover {
+  box-shadow: inset 0 0 0 2px #fff, 0 0 8px #00ffff;
+}
+#butao1:active {
+  transform: translateY(2px);
 }
 
 
   
+/* Tela principal - layout centralizado */
 .telaPrincipal {
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  height: 100vh;
+  min-height: 100vh;
+  height: auto;
 }
 
 /* Fase 7 - Parte 2: foco visivel para elementos interativos (a, button, input) */
@@ -60,13 +104,16 @@ input:focus-visible {
     padding: 0 10px;
   }
   .telaPrincipal {
-    margin: 10px;
+    margin: 0;
+    min-height: auto;
   }
   #butao,
   #butao1 {
     width: 90vw;
     max-width: 250px;
     margin: 8px auto;
+    height: 80px;
+    font-size: 30px;
   }
   .titulo {
     font-size: 26px;
@@ -78,13 +125,15 @@ input:focus-visible {
     padding: 0 6px;
   }
   .telaPrincipal {
-    margin: 6px;
+    margin: 0;
   }
   #butao,
   #butao1 {
     width: 94vw;
     max-width: 250px;
     margin: 6px auto;
+    height: 70px;
+    font-size: 26px;
   }
   .titulo {
     font-size: 22px;
